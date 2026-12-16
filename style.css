@@ -23,4 +23,17 @@
 .location-row h3{margin:0;font-size:17px}
 .location-row p{margin:1px 0 4px}
 .location-row a{font-size:13px;color:var(--blue);text-decoration:underline;text-underline-offset:2px}
-@media(max-width:680px){.location-layout{grid-template-columns:minmax(0,1fr);gap:14px}.location-pin{width:34px;height:34px}.location-row{padding:10px 12px}}
+@media(max-width:680px){
+  .location-layout{grid-template-columns:minmax(0, .88fr) minmax(0, 1.12fr);gap:8px;align-items:start}
+  .location-figure{border-radius:11px}
+  .location-figure figcaption{font-size:11px;line-height:1.35;padding:6px 7px 7px;overflow-wrap:anywhere}
+  .location-figure small{font-size:9px}
+  .location-pin{width:24px;height:24px;font-size:10px;border-width:1px}
+  .location-list{gap:4px}
+  .location-row{display:grid;grid-template-columns:19px minmax(0,1fr);align-items:center;gap:2px 6px;padding:5px 7px;border-radius:8px}
+  .location-row>div{display:contents}
+  .location-row h3{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+  .location-number{width:19px;height:19px;font-size:10px}
+  .location-row p,.location-row a{grid-column:1/-1;min-width:0;margin:0;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+  .location-row a{display:flex;align-items:center;min-height:23px}
+}
