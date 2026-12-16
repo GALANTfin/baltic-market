@@ -65,3 +65,7 @@ dialog{position:fixed;inset:0 0 0 auto;margin:0 0 0 auto;height:100dvh;max-heigh
 
 /* Mobile review refinements */
 body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}h1,h2,h3,.price,.total strong{font-family:Manrope,Inter,sans-serif}.drawer-header h2{display:flex;align-items:center;gap:10px}.drawer-header h2 .drawer-count{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:50px;background:#e8f2fb;color:#0757a0;font:700 13px/1 Inter,sans-serif;letter-spacing:0;flex:none}.location-canvas{width:min(100cqw,100cqh);transform:scale(1.13);transform-origin:50% 50%}.map-country{letter-spacing:2px;font-family:Manrope,Arial,sans-serif}.location-layout{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}@media(max-width:680px){.location-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.location-canvas{transform:scale(1.10)}.location-pin{width:23px;height:23px}.drawer-header h2 .drawer-count{min-width:25px;height:25px;font-size:12px}}
+
+/* Crop the partial lettering at the top of the hero photo without stretching it. */
+.hero-visual img{clip-path:inset(5% 0 0 0 round 23px);margin-top:-12px;height:calc(clamp(250px,33vw,440px) + 12px);object-fit:cover;object-position:center bottom}
+@media(max-width:850px){.hero-visual img{height:calc(clamp(200px,49vw,380px) + 12px);object-position:center bottom;clip-path:inset(5% 0 0 0 round 23px)}}
