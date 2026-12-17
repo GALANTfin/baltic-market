@@ -511,7 +511,7 @@ function drawCart() {
         t("Yhteystiedot", "Контактные данные", "Contact details") +
         "</h3><p>" +
         t("Esimerkkitiedot", "Пример данных", "Sample details") +
-        ' · Aino Esimerkki<br>aino@example.invalid</p><div class="legalLinks"><button type="button" onclick="showDoc(&quot;privacy&quot;)">' +
+        ' · Aino Esimerkki<br>+358 40 XXX XXXX<br>aino@example.invalid</p><div class="legalLinks"><button type="button" onclick="showDoc(&quot;privacy&quot;)">' +
         docs().privacy[0] +
         '</button><button type="button" onclick="showDoc(&quot;terms&quot;)">' +
         docs().terms[0] +
@@ -528,13 +528,9 @@ function drawCart() {
         '</strong></div><button type="submit" ' +
         (invalid ? "disabled" : "") +
         ">" +
-        t("Tarkista demotilaus", "Проверить демозаказ", "Review demo order") +
+        confirmLabel() +
         " →</button><small>" +
-        t(
-          "Esittelyversio – tilausta ei lähetetä.",
-          "Демо — заказ не отправляется.",
-          "Demo only – no order is sent.",
-        ) +
+        demoNote() +
         "</small></div></form>"
       : '<div class="empty-cart">' +
         icon("bag") +
@@ -559,11 +555,7 @@ function previewOrder(e) {
     '</h2><button class="close" onclick="$(\'#drawer\').close()">×</button></div><div class="drawer-body preview"><span class="preview-mark">✓</span><h3>' +
     t("Demotilaus tarkistettu", "Демозаказ проверен", "Demo order reviewed") +
     "</h3><p>" +
-    t(
-      "Tilausta ei lähetetty myymälään.",
-      "Заказ не отправлен в магазин.",
-      "No order was sent to the store.",
-    ) +
+    demoNote() +
     "</p><p><b>" +
     esc(store) +
     "</b><br>" +
@@ -759,6 +751,9 @@ const icons = [
   '  <path stroke="none" d="M0 0h24v24H0z" fill="none" />\n  <path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />\n  <path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0" />\n',
   '  <path stroke="none" d="M0 0h24v24H0z" fill="none" />\n  <path d="M10 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />\n  <path d="M5.001 8h13.999a2 2 0 0 1 1.977 2.304l-1.255 7.152a3 3 0 0 1 -2.966 2.544h-9.512a3 3 0 0 1 -2.965 -2.544l-1.255 -7.152a2 2 0 0 1 1.977 -2.304" />\n  <path d="M17 10l-2 -6" />\n  <path d="M7 10l2 -6" />\n',
   '  <path stroke="none" d="M0 0h24v24H0z" fill="none" />\n  <path d="M3 21l18 0" />\n  <path d="M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4" />\n  <path d="M5 21l0 -10.15" />\n  <path d="M19 21l0 -10.15" />\n  <path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4" />\n',
+  '  <path stroke="none" d="M0 0h24v24H0z" fill="none" />\n  <path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" />\n  <path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2" />\n  <path d="M9 14l2 2l4 -4" />\n',
+  '  <path stroke="none" d="M0 0h24v24H0z" fill="none" />\n  <path d="M8 9h8" />\n  <path d="M8 13h6" />\n  <path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" />\n',
+  '  <path stroke="none" d="M0 0h24v24H0z" fill="none" />\n  <path d="M8 9h8" />\n  <path d="M8 13h6" />\n  <path d="M10.99 19.206l-2.99 1.794v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v6" />\n  <path d="M15 19l2 2l4 -4" />\n',
 ];
 function art(i) {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${icons[i]}</svg>`;
@@ -770,35 +765,67 @@ const chooseTitle = () =>
 const stepsTitle = () => t("Näin tilaat", "Как заказать", "How to order");
 const reduceMotion = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches;
+function confirmLabel() {
+  return t("Vahvista tilaus", "Подтвердить заказ", "Confirm order");
+}
+function demoNote() {
+  return t(
+    "Esittelyversiossa tilausta tai tekstiviestejä ei lähetetä.",
+    "В демоверсии заказ и SMS не отправляются.",
+    "The demo does not send orders or text messages.",
+  );
+}
 function about() {
   const steps = [
     [
-      t("Valitse myymälä", "Выбери магазин", "Choose a store"),
+      t("Valitse tuotteet", "Выбери товары", "Choose your items"),
       t(
-        "Näet heti, mitä omassa myymälässäsi on saatavilla.",
-        "Сразу увидишь, какие продукты есть в твоём городе.",
-        "See what’s in stock at your pickup location.",
+        "Valitse noutomyymälä ja lisää haluamasi tuotteet ostoskoriin.",
+        "Выбери магазин для самовывоза и добавь товары в корзину.",
+        "Choose a pickup store and add items to your basket.",
       ),
     ],
     [
-      t("Kokoa ostoskori", "Собери корзину", "Fill your basket"),
+      t("Vahvista tilaus", "Подтверди заказ", "Confirm your order"),
       t(
-        "Lisää tuotteet ja tarkista määrät sekä yhteissumma.",
-        "Добавь товары, проверь количество и сумму заказа.",
-        "Add products, then check quantities and the total.",
+        "Tarkista ostoskorissa tuotteet, noutopaikka ja puhelinnumero. Paina ”" +
+          confirmLabel() +
+          "”.",
+        "Проверь в корзине товары, магазин и номер телефона. Нажми «" +
+          confirmLabel() +
+          "».",
+        "Check the items, pickup store and phone number in your basket. Tap “" +
+          confirmLabel() +
+          "”.",
+      ),
+    ],
+    [
+      t("Tilaus vastaanotettu", "Заказ принят", "Order received"),
+      t(
+        "Saat tekstiviestin, kun myymälä on vastaanottanut tilauksesi. Odota vielä noutoviestiä.",
+        "Первое SMS подтвердит, что магазин получил заказ. Дождись второго сообщения.",
+        "The first text confirms the store has received your order. Wait for the pickup message.",
+      ),
+    ],
+    [
+      t("Valmis noudettavaksi", "Заказ готов", "Ready for pickup"),
+      t(
+        "Saat toisen tekstiviestin, kun ostoksesi on kerätty. Nyt voit lähteä myymälään.",
+        "Когда заказ соберут, придёт второе SMS. Теперь можно ехать в магазин.",
+        "A second text will tell you when your order is packed. You can now head to the store.",
       ),
     ],
     [
       t("Nouda ja maksa", "Забери и оплати", "Pick up and pay"),
       t(
-        "Nouda ostokset valitsemastasi myymälästä ja maksa paikan päällä.",
-        "Забери покупки в выбранном магазине и оплати на кассе.",
-        "Collect your groceries at the store and pay at the checkout.",
+        "Nouda tilauksesi valitsemastasi myymälästä ja maksa kassalla.",
+        "Забери заказ в выбранном магазине и оплати на кассе.",
+        "Collect your order at your chosen store and pay at the checkout.",
       ),
     ],
   ];
   return `<section class="section" id="about"><div class="story"><div><span class="eyebrow">${aboutTitle()}</span><h2>${t("Pala Baltiaa lähelläsi", "Балтия рядом", "A taste of the Baltics")}</h2></div><p>${t("Baltic Market tuo Baltian ja muun Euroopan makuja viiteen kaupunkiin Suomessa. Meiltä löydät niin aamupöydän rahkat ja kefiirit kuin juhlapöydän kalat ja makeiset. Tutustu valikoimaan ja valitse oma noutomyymäläsi.", "В пяти городах Финляндии мы собрали продукты из Балтии и других стран Европы. Здесь можно найти творог к завтраку, пельмени на ужин и любимые сладости к чаю. Выбери ближайший магазин и посмотри, что есть на полках.", "Baltic Market brings flavours from the Baltics and across Europe to five cities in Finland. From curd cheese for breakfast to dumplings for dinner and sweets for tea, explore the range at your nearest store.")}</p></div>
-<div id="how"><h2>${stepsTitle()}</h2><ol class="steps">${steps.map(([title, desc], i) => `<li style="--step:${i}"><span>${art(i + 8)}<b>${i + 1}</b></span><h3>${title}</h3><p>${desc}</p></li>`).join("")}</ol></div></section>
+<div id="how"><h2>${stepsTitle()}</h2><ol class="steps">${steps.map(([title, desc], i) => `<li style="--step:${i}"><span>${art([9, 11, 12, 13, 10][i])}<b>${i + 1}</b></span><h3>${title}</h3><p>${desc}</p></li>`).join("")}</ol><p class="how-note">${demoNote()}</p></div></section>
 <section class="section" id="locations">${heading(shopTitle(), '<button class="pick" onclick="pick()">' + (store || chooseTitle()) + " ↓</button>")}${hoursPanel()}${locationsMap()}</section>`;
 }
 function startSteps() {
@@ -942,10 +969,12 @@ function docs() {
             "When can I collect?",
           ),
           t(
-            "Demossa ei tehdä varausta eikä noutoaikaa vahvisteta.",
-            "Демо не резервирует товары и не назначает время выдачи.",
-            "The demo does not reserve stock or confirm a pickup time.",
-          ),
+            "Ensimmäinen tekstiviesti vahvistaa tilauksen vastaanoton. Lähde myymälään vasta toisen viestin jälkeen.",
+            "Первое SMS подтверждает получение заказа. Приезжай после второго SMS о готовности.",
+            "The first text confirms receipt. Come to the store after the second text says your order is ready.",
+          ) +
+            " " +
+            demoNote(),
         ],
       ],
     ],
