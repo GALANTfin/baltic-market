@@ -1,14 +1,20 @@
 "use strict";
 const $ = (s) => document.querySelector(s),
-  langs = ["FI", "RU", "EN"];
+  langs = ["FI", "EN", "RU", "UA"];
 let lang = localStorage.lang || "FI";
 if (!langs.includes(lang)) lang = "FI";
-const t = (a, b, c) => [a, b, c][langs.indexOf(lang)],
+const t = (fi, ru, en, uk) => ({ FI: fi, EN: en, RU: ru, UA: uk })[lang],
   name = (p) => p.name[lang],
   money = (n) =>
     new Intl.NumberFormat(
-      lang === "RU" ? "ru-FI" : lang === "EN" ? "en-FI" : "fi-FI",
-      { style: "currency", currency: "EUR" },
+      lang === "UA"
+        ? "uk-UA"
+        : lang === "RU"
+          ? "ru-FI"
+          : lang === "EN"
+            ? "en-FI"
+            : "fi-FI",
+      { style: "currency", currency: "EUR", currencyDisplay:"narrowSymbol" },
     ).format(n / 100);
 const esc = (s) =>
   String(s ?? "").replace(
@@ -18,6 +24,16 @@ const esc = (s) =>
         c
       ],
   );
+const packageLabel = (w) =>
+  lang === "UA"
+    ? w
+        .replace(".", ",")
+        .replace(
+          / (kg|g|ml|l)$/,
+          (_, u) => " " + { kg: "кг", g: "г", ml: "мл", l: "л" }[u],
+        )
+    : w;
+const company = "Elizium Oy";
 const cats = () => CATEGORIES.map((c) => t(...c)),
   cities = ["Kajaani", "Iisalmi", "Kokkola", "Kuopio", "Jyväskylä"];
 let store = cities.includes(localStorage.bmStore) ? localStorage.bmStore : "",
@@ -79,7 +95,12 @@ function add(id, delta = 1) {
   let n = (cart[id] || 0) + delta;
   if (delta > 0 && n > stock(p)) {
     toast(
-      t("Ei tarpeeksi varastossa", "Недостаточно товара", "Not enough stock"),
+      t(
+        "Ei tarpeeksi varastossa",
+        "Недостаточно товара",
+        "Not enough stock",
+        "Недостатньо товару",
+      ),
     );
     return;
   }
@@ -89,7 +110,14 @@ function add(id, delta = 1) {
   drawCart();
   refreshQty(id);
   if (delta > 0) {
-    toast(t("Lisätty ostoskoriin", "Добавлено в корзину", "Added to cart"));
+    toast(
+      t(
+        "Lisätty ostoskoriin",
+        "Добавлено в корзину",
+        "Added to cart",
+        "Додано до кошика",
+      ),
+    );
     if (!reduceMotion())
       $("#count").animate(
         [
@@ -115,9 +143,14 @@ function setStore(value) {
 const stockLabel = (p) =>
   stock(p) > 0
     ? store
-      ? t("Varastossa", "В наличии", "In stock")
-      : t("Saatavilla myymälöissä", "Есть в магазинах", "Available in stores")
-    : t("Ei varastossa", "Нет в наличии", "Out of stock");
+      ? t("Varastossa", "В наличии", "In stock", "У наявності")
+      : t(
+          "Saatavilla myymälöissä",
+          "Есть в магазинах",
+          "Available in stores",
+          "Є в магазинах",
+        )
+    : t("Ei varastossa", "Нет в наличии", "Out of stock", "Немає в наявності");
 const media = (p) =>
   p.image
     ? '<img loading="lazy" src="' +
@@ -128,15 +161,16 @@ const media = (p) =>
     : '<div class="placeholder">' +
       icon("image") +
       "<span>" +
-      t("Kuva tulossa", "Фото скоро", "Photo coming soon") +
+      t("Kuva tulossa", "Фото скоро", "Photo coming soon", "Фото незабаром") +
       "</span></div>";
-const addLabel = () => t("Lisää koriin", "В корзину", "Add to cart");
+const addLabel = () =>
+  t("Lisää koriin", "В корзину", "Add to cart", "До кошика");
 const NEW_ITEMS = -2;
 const arrivalIds = new Set(window.marketPromotions?.arrival?.productIds || []);
-const newTitle = () => t("Uutuudet", "Новинки", "New arrivals");
+const newTitle = () => t("Uutuudet", "Новинки", "New arrivals", "Новинки");
 function categoryOptions() {
   return [
-    [-1, t("Kaikki", "Все", "All")],
+    [-1, t("Kaikki", "Все", "All", "Усі")],
     ...(arrivalIds.size ? [[NEW_ITEMS, newTitle()]] : []),
     ...cats().map((c, i) => [i, c]),
   ];
@@ -148,13 +182,13 @@ function card(p) {
     p.id +
     '">' +
     (arrivalIds.has(p.id)
-      ? `<span class="new-badge">${t("Uutuus", "Новинка", "New")}</span>`
+      ? `<span class="new-badge">${t("Uutuus", "Новинка", "New", "Новинка")}</span>`
       : "") +
     media(p) +
     '</a><div class="info"><span class="muted">' +
     cats()[p.category] +
     " · " +
-    esc(p.weight).replace(" ", "&nbsp;") +
+    esc(packageLabel(p.weight)).replace(" ", "&nbsp;") +
     '</span><a href="#product/' +
     p.id +
     '"><h3>' +
@@ -182,7 +216,9 @@ function card(p) {
     " onclick=\"add('" +
     p.id +
     "')\">" +
-    (ok ? addLabel() : t("Ei saatavilla", "Недоступно", "Unavailable")) +
+    (ok
+      ? addLabel()
+      : t("Ei saatavilla", "Недоступно", "Unavailable", "Недоступно")) +
     "</button></div></article>"
   );
 }
@@ -207,7 +243,7 @@ function locationsMap() {
   const rows = locations
     .map(
       ([city, addr], i) =>
-        `<li class="location-row" tabindex="-1"><span class="location-number ${addr ? "" : "city-only"}" aria-hidden="true">${i + 1}</span><div><h3>${city}</h3>${addr ? `<p>${addr}</p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(addr + ", " + city + ", Finland")}" target="_blank" rel="noopener noreferrer">${t("Reittiohjeet", "Как добраться", "Directions")} →</a>` : ""}</div></li>`,
+        `<li class="location-row" tabindex="-1"><span class="location-number ${addr ? "" : "city-only"}" aria-hidden="true">${i + 1}</span><div><h3>${city}</h3>${addr ? `<p>${addr}</p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(addr + ", " + city + ", Finland")}" target="_blank" rel="noopener noreferrer">${t("Reittiohjeet", "Как добраться", "Directions", "Як дістатися")} →</a>` : ""}</div></li>`,
     )
     .join("");
   return `<div class="location-layout"><figure class="location-figure"><div class="location-map"><div class="location-canvas">${outline}${pins}</div></div></figure><ol class="location-list">${rows}</ol></div>`;
@@ -238,7 +274,12 @@ function heading(a, b = "") {
 }
 const storeOptions = () =>
   '<option disabled value="">' +
-  t("Valitse myymälä", "Выберите магазин", "Choose a store") +
+  t(
+    "Valitse myymälä",
+    "Выберите магазин",
+    "Choose a store",
+    "Оберіть магазин",
+  ) +
   "</option>" +
   locations
     .map(
@@ -260,27 +301,42 @@ function home() {
       "Baltian ja Euroopan makuja",
       "Вкусы Балтии и Европы",
       "Flavours of the Baltics and Europe",
+      "Смаки Балтії та Європи",
     ) +
     "</span><h1>" +
     t(
       "Tutut maut.<br><em>Uudet löydöt.</em>",
       "Знакомые вкусы.<br><em>Новые открытия.</em>",
       "Familiar flavours.<br><em>New discoveries.</em>",
+      "Знайомі смаки.<br><em>Нові відкриття.</em>",
     ) +
     "</h1><p>" +
     t(
       "Löydä suosikkisi ja nouda ostoksesi lähimmästä myymälästämme.",
       "Любимые продукты из Балтии и Европы. Выбирайте онлайн и забирайте в магазине.",
       "Find your favourites and collect your shopping from your chosen store.",
+      "Улюблені продукти з країн Балтії та Європи. Обирайте онлайн і забирайте в магазині.",
     ) +
     '</p><a class="primary-link" href="#catalog">' +
-    t("Tutustu valikoimaan", "Смотреть каталог", "Explore products") +
+    t(
+      "Tutustu valikoimaan",
+      "Смотреть каталог",
+      "Explore products",
+      "Переглянути каталог",
+    ) +
     ' <span>→</span></a><div class="hero-meta"><span>5 ' +
-    t("myymälää", "магазинов", "stores") +
+    t("myymälää", "магазинов", "stores", "магазинів") +
     "</span><span> / </span><span>" +
-    t("Nouto myymälästä", "Самовывоз", "Store pickup") +
+    t("Nouto myymälästä", "Самовывоз", "Store pickup", "Самовивіз") +
     '</span></div></div><div class="hero-visual"><img src="assets/hero.webp" alt="Baltic Market" fetchpriority="high"></div><svg class="wave wave-back" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#d9eaf8" d="M0 50 Q300 -20 600 50 T1200 50 V90 H0Z"/></svg><svg class="wave" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 65 Q300 5 600 65 T1200 65 V90 H0Z"/></svg></section><section class="section reveal">' +
-    heading(t("Tutustu osastoihin", "Категории товаров", "Shop by category")) +
+    heading(
+      t(
+        "Tutustu osastoihin",
+        "Категории товаров",
+        "Shop by category",
+        "Категорії товарів",
+      ),
+    ) +
     '<div class="category-grid">' +
     cats()
       .map(
@@ -298,9 +354,14 @@ function home() {
     weekly() +
     '</section><section class="section reveal">' +
     heading(
-      t("Suosikkeja valikoimastamme", "Популярные товары", "Popular products"),
+      t(
+        "Suosikkeja valikoimastamme",
+        "Популярные товары",
+        "Popular products",
+        "Популярні товари",
+      ),
       '<a href="#catalog" onclick="cat=-1">' +
-        t("Kaikki tuotteet", "Все товары", "All products") +
+        t("Kaikki tuotteet", "Все товары", "All products", "Усі товари") +
         " →</a>",
     ) +
     '<div class="grid">' +
@@ -334,27 +395,42 @@ function promotions() {
 function catalog() {
   return (
     '<section class="section catalog-page"><div class="page-intro"><h1>' +
-    t("Tuotteet", "Каталог", "Products") +
+    t("Tuotteet", "Каталог", "Products", "Каталог") +
     '</h1></div><div class="catalog-controls"><label><span>' +
-    t("Hae tuotteita", "Поиск товаров", "Search products") +
+    t("Hae tuotteita", "Поиск товаров", "Search products", "Пошук товарів") +
     '</span><input id="search" type="search" placeholder="' +
-    t("Hae nimellä…", "По названию…", "Search by name…") +
+    t("Hae nimellä…", "По названию…", "Search by name…", "За назвою…") +
     '" value="' +
     esc(query) +
     '" oninput="query=this.value;filter()"></label><button class="filters" aria-expanded="false" onclick="this.setAttribute(&quot;aria-expanded&quot;,this.parentNode.classList.toggle(&quot;expanded&quot;))">' +
-    t("Suodattimet", "Фильтры", "Filters") +
+    t("Suodattimet", "Фильтры", "Filters", "Фільтри") +
     "</button><label><span>" +
-    t("Myymälän saatavuus", "Наличие в магазине", "Store availability") +
+    t(
+      "Myymälän saatavuus",
+      "Наличие в магазине",
+      "Store availability",
+      "Наявність у магазині",
+    ) +
     '</span><select onchange="setStore(this.value)">' +
     storeOptions() +
     "</select></label><label><span>" +
-    t("Järjestä", "Сортировка", "Sort by") +
+    t("Järjestä", "Сортировка", "Sort by", "Сортування") +
     '</span><select id="sort" onchange="sort=this.value;filter()"><option value="default">' +
-    t("Suositellut", "Рекомендуемые", "Featured") +
+    t("Suositellut", "Рекомендуемые", "Featured", "Рекомендовані") +
     '</option><option value="low">' +
-    t("Hinta: nouseva", "Цена: по возрастанию", "Price: low to high") +
+    t(
+      "Hinta: nouseva",
+      "Цена: по возрастанию",
+      "Price: low to high",
+      "Спочатку дешевші",
+    ) +
     '</option><option value="high">' +
-    t("Hinta: laskeva", "Цена: по убыванию", "Price: high to low") +
+    t(
+      "Hinta: laskeva",
+      "Цена: по убыванию",
+      "Price: high to low",
+      "Спочатку дорожчі",
+    ) +
     '</option></select></label></div><div class="categories">' +
     categoryOptions()
       .map(
@@ -365,7 +441,12 @@ function catalog() {
     '</div><div class="catalog-meta"><span id="resultCount" aria-live="polite"></span><label class="check"><input type="checkbox" ' +
     (onlyStock ? "checked" : "") +
     ' onchange="onlyStock=this.checked;filter()">' +
-    t("Vain saatavilla", "Только в наличии", "In stock only") +
+    t(
+      "Vain saatavilla",
+      "Только в наличии",
+      "In stock only",
+      "Лише в наявності",
+    ) +
     '</label></div><div id="results" class="grid"></div></section>'
   );
 }
@@ -390,21 +471,33 @@ function filter() {
   el.innerHTML =
     list.map(card).join("") ||
     '<p class="empty-results">' +
-      t("Ei hakutuloksia.", "Ничего не найдено.", "No products found.") +
+      t(
+        "Ei hakutuloksia.",
+        "Ничего не найдено.",
+        "No products found.",
+        "Нічого не знайдено.",
+      ) +
       "</p>";
 }
 function detail(p) {
   if (!p)
     return (
       '<section class="section"><h2>' +
-      t("Tuotetta ei löytynyt", "Товар не найден", "Product not found") +
+      t(
+        "Tuotetta ei löytynyt",
+        "Товар не найден",
+        "Product not found",
+        "Товар не знайдено",
+      ) +
       '</h2><a href="#catalog">← ' +
-      t("Tuotteet", "Каталог", "Products") +
+      t("Tuotteet", "Каталог", "Products", "Каталог") +
       "</a></section>"
     );
   return (
     `<section class="section detail-page"><a href="${cat === NEW_ITEMS ? "#new" : "#catalog"}">← ` +
-    (cat === NEW_ITEMS ? newTitle() : t("Tuotteet", "Каталог", "Products")) +
+    (cat === NEW_ITEMS
+      ? newTitle()
+      : t("Tuotteet", "Каталог", "Products", "Каталог")) +
     '</a><div class="detail"><div class="detail-media">' +
     media(p) +
     '</div><div><span class="eyebrow">' +
@@ -412,7 +505,7 @@ function detail(p) {
     "</span><h1>" +
     esc(name(p)) +
     "</h1><p>" +
-    esc(p.weight).replace(" ", "&nbsp;") +
+    esc(packageLabel(p.weight)).replace(" ", "&nbsp;") +
     '</p><strong class="price">' +
     money(p.priceCents) +
     '</strong><p class="stock ' +
@@ -420,7 +513,7 @@ function detail(p) {
     '"><i></i>' +
     stockLabel(p) +
     "</p><label>" +
-    t("Myymälä", "Магазин", "Store") +
+    t("Myymälä", "Магазин", "Store", "Магазин") +
     '<select onchange="setStore(this.value)">' +
     storeOptions() +
     '</select></label><div data-qty="' +
@@ -434,12 +527,18 @@ function detail(p) {
     "')\">" +
     addLabel() +
     "</button></div><h3>" +
-    t("Tuotetiedot", "Информация о товаре", "Product information") +
+    t(
+      "Tuotetiedot",
+      "Информация о товаре",
+      "Product information",
+      "Інформація про товар",
+    ) +
     "</h3><p>" +
     t(
       "Ainesosat, allergeenit ja ravintoarvot lisätään myöhemmin.",
       "Состав, аллергены и КБЖУ будут добавлены позже.",
       "Ingredients, allergens and nutrition information will be added later.",
+      "Склад, алергени та поживну цінність додамо згодом.",
     ) +
     "</p></div></div></section>"
   );
@@ -454,13 +553,18 @@ function contactFields() {
     [
       "name",
       "text",
-      t("Etu- ja sukunimi", "Имя и фамилия", "Full name"),
-      t("Esim. Toni Salmela", "Например, Тони Салмела", "E.g. Toni Salmela"),
+      t("Etu- ja sukunimi", "Имя и фамилия", "Full name", "Ім’я та прізвище"),
+      t(
+        "Esim. Toni Salmela",
+        "Например, Тони Салмела",
+        "E.g. Toni Salmela",
+        "Наприклад, Тоні Салмела",
+      ),
     ],
     [
       "phone",
       "tel",
-      t("Puhelinnumero", "Номер телефона", "Phone number"),
+      t("Puhelinnumero", "Номер телефона", "Phone number", "Номер телефону"),
       "+358 40 123 4567",
     ],
     [
@@ -470,6 +574,7 @@ function contactFields() {
         "Sähköposti (valinnainen)",
         "Эл. почта (необязательно)",
         "Email (optional)",
+        "Електронна пошта (необов’язково)",
       ),
       "toni.salmela@example.com",
     ],
@@ -480,11 +585,13 @@ function contactFields() {
         "Lisätiedot (valinnainen)",
         "Комментарий (необязательно)",
         "Notes (optional)",
+        "Коментар (необов’язково)",
       ),
       t(
         "Esim. Pakkaa pakasteet erikseen.",
         "Например, упакуйте заморозку отдельно.",
         "E.g. Please pack frozen items separately.",
+        "Наприклад, запакуйте заморожені продукти окремо.",
       ),
     ],
   ];
@@ -505,7 +612,12 @@ function validateContact(form) {
   n.setCustomValidity(
     n.value.trim()
       ? ""
-      : t("Kirjoita nimesi.", "Введи имя и фамилию.", "Enter your name."),
+      : t(
+          "Kirjoita nimesi.",
+          "Введи имя и фамилию.",
+          "Enter your name.",
+          "Введіть ім’я та прізвище.",
+        ),
   );
   p.setCustomValidity(
     /^\+?\d{7,15}$/.test(p.value.replace(/[\s()-]/g, ""))
@@ -514,6 +626,7 @@ function validateContact(form) {
           "Tarkista puhelinnumero.",
           "Проверь номер телефона.",
           "Check your phone number.",
+          "Перевірте номер телефону.",
         ),
   );
   return form.reportValidity();
@@ -543,19 +656,24 @@ function drawCart() {
         '</div><div class="cart-item"><b>' +
         esc(name(p)) +
         "</b><small>" +
-        esc(p.weight).replace(" ", "&nbsp;") +
+        esc(packageLabel(p.weight)).replace(" ", "&nbsp;") +
         " · " +
         money(p.priceCents) +
         "</small>" +
         (bad
           ? '<span class="stock out">' +
             (stock(p)
-              ? t("Saatavilla vain ", "Доступно только ", "Available only ") +
-                stock(p)
+              ? t(
+                  "Saatavilla vain ",
+                  "Доступно только ",
+                  "Available only ",
+                  "У наявності лише ",
+                ) + stock(p)
               : t(
                   "Ei saatavilla tässä myymälässä",
                   "Нет в этом магазине",
                   "Unavailable at this store",
+                  "У цьому магазині немає",
                 )) +
             "</span>"
           : "") +
@@ -572,26 +690,36 @@ function drawCart() {
         '</b><button type="button" class="remove" onclick="removeItem(\'' +
         id +
         "')\">" +
-        t("Poista", "Удалить", "Remove") +
+        t("Poista", "Удалить", "Remove", "Видалити") +
         "</button></div></div>"
       );
     })
     .join("");
   $("#cartContent").innerHTML =
     '<div class="drawer-header"><div><span class="eyebrow">BALTIC MARKET</span><h2>' +
-    t("Ostoskori", "Корзина", "Your cart") +
+    t("Ostoskori", "Корзина", "Your cart", "Кошик") +
     ' <small class="drawer-count">' +
     count() +
     '</small></h2></div><button class="close" type="button" aria-label="' +
-    t("Sulje", "Закрыть", "Close") +
+    t("Sulje", "Закрыть", "Close", "Закрити") +
     '" onclick="$(\'#drawer\').close()">×</button></div>' +
     (count()
       ? '<form id="checkout" onsubmit="previewOrder(event)"><div class="drawer-body">' +
         items +
         '<div class="checkout-block"><h3>01 / ' +
-        t("Noutomyymälä", "Магазин самовывоза", "Pickup store") +
+        t(
+          "Noutomyymälä",
+          "Магазин самовывоза",
+          "Pickup store",
+          "Магазин для самовивозу",
+        ) +
         "</h3><label>" +
-        t("Valitse myymälä", "Выберите магазин", "Choose a store") +
+        t(
+          "Valitse myymälä",
+          "Выберите магазин",
+          "Choose a store",
+          "Оберіть магазин",
+        ) +
         '<select required onchange="setStore(this.value)">' +
         storeOptions() +
         "</select></label>" +
@@ -601,11 +729,17 @@ function drawCart() {
               "Tarkista tuotteiden määrät valitussa myymälässä.",
               "Проверьте количество товаров для выбранного магазина.",
               "Check quantities for the selected store.",
+              "Перевірте кількість товарів у вибраному магазині.",
             ) +
             "</p>"
           : "") +
         '</div><div class="checkout-block"><h3>02 / ' +
-        t("Yhteystiedot", "Контактные данные", "Contact details") +
+        t(
+          "Yhteystiedot",
+          "Контактные данные",
+          "Contact details",
+          "Контактні дані",
+        ) +
         "</h3>" +
         contactFields() +
         '<div class="legalLinks"><button type="button" onclick="showDoc(&quot;privacy&quot;)">' +
@@ -615,11 +749,21 @@ function drawCart() {
         '</button></div></div><div class="payment">' +
         icon("wallet") +
         "<div><b>" +
-        t("Maksu noudettaessa", "Оплата при получении", "Pay at pickup") +
+        t(
+          "Maksu noudettaessa",
+          "Оплата при получении",
+          "Pay at pickup",
+          "Оплата при отриманні",
+        ) +
         "</b><small>" +
-        t("Ei verkkomaksua", "Без онлайн-оплаты", "No online payment") +
+        t(
+          "Ei verkkomaksua",
+          "Без онлайн-оплаты",
+          "No online payment",
+          "Без онлайн-оплати",
+        ) +
         '</small></div></div></div><div class="drawer-footer"><div class="total"><span>' +
-        t("Yhteensä", "Итого", "Total") +
+        t("Yhteensä", "Итого", "Total", "Разом") +
         "</span><strong>" +
         money(total()) +
         '</strong></div><button type="submit" ' +
@@ -630,9 +774,19 @@ function drawCart() {
       : '<div class="empty-cart">' +
         icon("bag") +
         "<h3>" +
-        t("Ostoskorisi on tyhjä", "Корзина пуста", "Your cart is empty") +
+        t(
+          "Ostoskorisi on tyhjä",
+          "Корзина пуста",
+          "Your cart is empty",
+          "Кошик порожній",
+        ) +
         '</h3><a class="primary-link" href="#catalog" onclick="$(\'#drawer\').close()">' +
-        t("Tutustu tuotteisiin", "К каталогу", "Browse products") +
+        t(
+          "Tutustu tuotteisiin",
+          "К каталогу",
+          "Browse products",
+          "До каталогу",
+        ) +
         " →</a></div>");
   if ($("#checkout .drawer-body"))
     $("#checkout .drawer-body").scrollTop = scroll;
@@ -651,12 +805,18 @@ function previewOrder(e) {
   const el = $("#cartContent");
   el.innerHTML =
     '<div class="drawer-header"><h2>' +
-    t("Tilauksen esikatselu", "Предпросмотр заказа", "Order preview") +
+    t(
+      "Tilauksen esikatselu",
+      "Предпросмотр заказа",
+      "Order preview",
+      "Перегляд замовлення",
+    ) +
     '</h2><button class="close" onclick="$(\'#drawer\').close()">×</button></div><div class="drawer-body preview"><p>' +
     t(
       "Verkkotilaus ei ole vielä käytössä. Voit kysyä saatavuudesta myymälästä.",
       "Приём заказов на сайте пока закрыт. Наличие можно уточнить в магазине.",
       "Online ordering is not available yet. Contact the store to check availability.",
+      "Сайт поки що не приймає замовлення. Уточніть наявність товарів у магазині.",
     ) +
     "</p>" +
     contacts() +
@@ -676,7 +836,12 @@ function previewOrder(e) {
     "<h3>" +
     money(total()) +
     '</h3><button onclick="drawCart()">' +
-    t("Takaisin ostoskoriin", "Назад в корзину", "Back to cart") +
+    t(
+      "Takaisin ostoskoriin",
+      "Назад в корзину",
+      "Back to cart",
+      "Назад до кошика",
+    ) +
     "</button></div>";
 }
 function observe() {
@@ -701,7 +866,16 @@ function observe() {
   });
 }
 function render(scroll = false) {
-  document.documentElement.lang = lang.toLowerCase();
+  document.documentElement.lang = lang === "UA" ? "uk" : lang.toLowerCase();
+  $("#lang").setAttribute("aria-label", t("Kieli", "Язык", "Language", "Мова"));
+  $("#nav").setAttribute(
+    "aria-label",
+    t("Navigointi", "Навигация", "Navigation", "Навігація"),
+  );
+  for (const el of [$("#cartBtn"), $("#drawer")])
+    el.setAttribute("aria-label", t("Ostoskori", "Корзина", "Cart", "Кошик"));
+  $(".top a").textContent =
+    "Baltic Market · " + t("Suomi", "Финляндия", "Finland", "Фінляндія") + " →";
   $("#lang").value = lang;
   let route = location.hash.slice(1) || "home";
   if (route === "new") {
@@ -709,8 +883,8 @@ function render(scroll = false) {
     route = "catalog";
   } else if (route === "catalog" && cat === NEW_ITEMS) cat = -1;
   $("#nav").innerHTML = [
-    ["home", t("Etusivu", "Главная", "Home")],
-    ["catalog", t("Tuotteet", "Каталог", "Products")],
+    ["home", t("Etusivu", "Главная", "Home", "Головна")],
+    ["catalog", t("Tuotteet", "Каталог", "Products", "Каталог")],
     ["about", aboutTitle()],
   ]
     .map(
@@ -730,10 +904,11 @@ function render(scroll = false) {
     "Nouto myymälästä · maksu paikan päällä",
     "Самовывоз · оплата на месте",
     "Store pickup · pay on collection",
+    "Самовивіз · оплата на місці",
   );
   document.title =
     ({
-      catalog: t("Tuotteet", "Каталог", "Products"),
+      catalog: t("Tuotteet", "Каталог", "Products", "Каталог"),
       about: aboutTitle(),
       locations: shopTitle(),
       how: stepsTitle(),
@@ -871,24 +1046,36 @@ const icons = [
 function art(i) {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${icons[i]}</svg>`;
 }
-const aboutTitle = () => t("Meistä", "О нас", "About us");
-const shopTitle = () => t("Myymälät", "Магазины", "Stores");
+const aboutTitle = () => t("Meistä", "О нас", "About us", "Про нас");
+const shopTitle = () => t("Myymälät", "Магазины", "Stores", "Магазини");
 const chooseTitle = () =>
-  t("Valitse myymälä", "Выбрать магазин", "Choose a store");
-const stepsTitle = () => t("Näin tilaat", "Как заказать", "How to order");
+  t("Valitse myymälä", "Выбрать магазин", "Choose a store", "Обрати магазин");
+const stepsTitle = () =>
+  t("Näin tilaat", "Как заказать", "How to order", "Як замовити");
 const reduceMotion = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches;
 function confirmLabel() {
-  return t("Tarkista tilaus", "Проверить заказ", "Review order");
+  return t(
+    "Tarkista tilaus",
+    "Проверить заказ",
+    "Review order",
+    "Перевірити замовлення",
+  );
 }
 function about() {
   const steps = [
     [
-      t("Valitse tuotteet", "Выбери товары", "Choose your items"),
+      t(
+        "Valitse tuotteet",
+        "Выбери товары",
+        "Choose your items",
+        "Оберіть товари",
+      ),
       t(
         "Valitse noutomyymälä ja lisää haluamasi tuotteet ostoskoriin.",
         "Выбери магазин для самовывоза и добавь товары в корзину.",
         "Choose a pickup store and add items to your basket.",
+        "Оберіть магазин для самовивозу та додайте товари до кошика.",
       ),
     ],
     [
@@ -903,34 +1090,55 @@ function about() {
         "Check the items, pickup store and phone number in your basket. Tap “" +
           confirmLabel() +
           "”.",
+        "Перевірте товари, магазин і номер телефону в кошику. Натисніть «" +
+          confirmLabel() +
+          "».",
       ),
     ],
     [
-      t("Tilaus vastaanotettu", "Заказ принят", "Order received"),
+      t(
+        "Tilaus vastaanotettu",
+        "Заказ принят",
+        "Order received",
+        "Замовлення прийнято",
+      ),
       t(
         "Saat tekstiviestin, kun myymälä on vastaanottanut tilauksesi. Odota vielä noutoviestiä.",
         "Первое SMS подтвердит, что магазин получил заказ. Дождись второго сообщения.",
         "The first text confirms the store has received your order. Wait for the pickup message.",
+        "Перше SMS підтвердить, що магазин отримав замовлення. Дочекайтеся другого повідомлення.",
       ),
     ],
     [
-      t("Valmis noudettavaksi", "Заказ готов", "Ready for pickup"),
+      t(
+        "Valmis noudettavaksi",
+        "Заказ готов",
+        "Ready for pickup",
+        "Замовлення готове",
+      ),
       t(
         "Saat toisen tekstiviestin, kun ostoksesi on kerätty. Nyt voit lähteä myymälään.",
         "Когда заказ соберут, придёт второе SMS. Теперь можно ехать в магазин.",
         "A second text will tell you when your order is packed. You can now head to the store.",
+        "Коли замовлення зберуть, ви отримаєте друге SMS. Тепер можна їхати до магазину.",
       ),
     ],
     [
-      t("Nouda ja maksa", "Забери и оплати", "Pick up and pay"),
+      t(
+        "Nouda ja maksa",
+        "Забери и оплати",
+        "Pick up and pay",
+        "Заберіть і оплатіть",
+      ),
       t(
         "Nouda tilauksesi valitsemastasi myymälästä ja maksa kassalla.",
         "Забери заказ в выбранном магазине и оплати на кассе.",
         "Collect your order at your chosen store and pay at the checkout.",
+        "Заберіть замовлення у вибраному магазині та оплатіть його на касі.",
       ),
     ],
   ];
-  return `<section class="section" id="about"><div class="story"><div><span class="eyebrow">${aboutTitle()}</span><h2>${t("Pala Baltiaa lähelläsi", "Балтия рядом", "A taste of the Baltics")}</h2></div><p>${t("Baltic Market tuo Baltian ja muun Euroopan makuja viiteen kaupunkiin Suomessa. Meiltä löydät niin aamupöydän rahkat ja kefiirit kuin juhlapöydän kalat ja makeiset. Tutustu valikoimaan ja valitse oma noutomyymäläsi.", "В пяти городах Финляндии мы собрали продукты из Балтии и других стран Европы. Здесь можно найти творог к завтраку, пельмени на ужин и любимые сладости к чаю. Выбери ближайший магазин и посмотри, что есть на полках.", "Baltic Market brings flavours from the Baltics and across Europe to five cities in Finland. From curd cheese for breakfast to dumplings for dinner and sweets for tea, explore the range at your nearest store.")}</p></div>
+  return `<section class="section" id="about"><div class="story"><div><span class="eyebrow">${aboutTitle()}</span><h2>${t("Pala Baltiaa lähelläsi", "Балтия рядом", "A taste of the Baltics", "Балтія поруч")}</h2></div><p>${t("Baltic Market tuo Baltian ja muun Euroopan makuja viiteen kaupunkiin Suomessa. Meiltä löydät niin aamupöydän rahkat ja kefiirit kuin juhlapöydän kalat ja makeiset. Tutustu valikoimaan ja valitse oma noutomyymäläsi.", "В пяти городах Финляндии мы собрали продукты из Балтии и других стран Европы. Здесь можно найти творог к завтраку, пельмени на ужин и любимые сладости к чаю. Выбери ближайший магазин и посмотри, что есть на полках.", "Baltic Market brings flavours from the Baltics and across Europe to five cities in Finland. From curd cheese for breakfast to dumplings for dinner and sweets for tea, explore the range at your nearest store.", "У магазинах Baltic Market у п’яти містах Фінляндії ми зібрали продукти з країн Балтії та решти Європи. Тут ви знайдете кисломолочний сир до сніданку, пельмені на вечерю та улюблені солодощі до чаю. Оберіть найближчий магазин і перегляньте асортимент.")}</p></div>
 <div id="how"><h2>${stepsTitle()}</h2><ol class="steps">${steps.map(([title, desc], i) => `<li style="--step:${i}"><span>${art([9, 11, 12, 13, 10][i])}<b>${i + 1}</b></span><h3>${title}</h3><p>${desc}</p></li>`).join("")}</ol></div></section>
 <section class="section" id="locations">${heading(shopTitle(), '<button class="pick" onclick="pick()">' + (store || chooseTitle()) + " ↓</button>")}${hoursPanel()}${locationsMap()}</section>`;
 }
@@ -950,7 +1158,7 @@ function startSteps() {
 }
 function panel(title, content) {
   const d = $("#sheet");
-  d.innerHTML = `<div class="drawer-header"><h2 id="sheetTitle">${title}</h2><button class="close" aria-label="${t("Sulje", "Закрыть", "Close")}" onclick="this.closest('dialog').close()">×</button></div><div class="sheetBody">${content}</div>`;
+  d.innerHTML = `<div class="drawer-header"><h2 id="sheetTitle">${title}</h2><button class="close" aria-label="${t("Sulje", "Закрыть", "Close", "Закрити")}" onclick="this.closest('dialog').close()">×</button></div><div class="sheetBody">${content}</div>`;
   if (!d.open) d.showModal();
   d.scrollTop = 0;
 }
@@ -958,7 +1166,7 @@ function pick(id) {
   const p = product(id);
   panel(
     chooseTitle(),
-    `<p>${p ? esc(name(p)) : t("Valinta suodattaa saatavuuden myymälän mukaan.", "Наличие будет показано для выбранного магазина.", "See availability at your chosen store.")}</p>${locations.map(([c, a], i) => `<button class="choice" ${p && !p.stock[c] ? "disabled" : ""} onclick="choose(${i},'${id || ""}')"><span>${c}<small>${a}</small></span>${p && !p.stock[c] ? t("Loppu", "Нет в наличии", "Sold out") : store === c ? "✓" : "→"}</button>`).join("")}`,
+    `<p>${p ? esc(name(p)) : t("Valinta suodattaa saatavuuden myymälän mukaan.", "Наличие будет показано для выбранного магазина.", "See availability at your chosen store.", "Ви побачите, які товари є у вибраному магазині.")}</p>${locations.map(([c, a], i) => `<button class="choice" ${p && !p.stock[c] ? "disabled" : ""} onclick="choose(${i},'${id || ""}')"><span>${c}<small>${a}</small></span>${p && !p.stock[c] ? t("Loppu", "Нет в наличии", "Sold out", "Немає в наявності") : store === c ? "✓" : "→"}</button>`).join("")}`,
   );
 }
 function choose(i, id) {
@@ -983,19 +1191,20 @@ function normalize(s) {
     .trim()
     .toLowerCase()
     .replaceAll("ё", "е")
+    .replace(/[’ʼ']/g, "")
     .replace(/[^\p{L}\p{N}]+/gu, " ");
 }
 const aliases = {
-  condensed: "сгущенка сгущенки tiivistemaito",
-  curd: "творожок tvorog",
+  condensed: "сгущенка сгущенки tiivistemaito згущенка згущонка",
+  curd: "творожок tvorog творог сир домашній",
   pelmeni: "пельмешки pelmenit",
   buckwheat: "гречка гречневая",
   sourcream: "сметанка smetana",
   doctor: "докторская колбаса",
-  herring: "селедка сельдь",
+  herring: "селедка сельдь оселедець",
   kvass: "квас kvas",
   vareniki: "вареники",
-  blini: "блинчики",
+  blini: "блинчики млинці",
 };
 function matches(p) {
   const words = normalize(
@@ -1019,6 +1228,9 @@ function resultText(n) {
             ? "товара"
             : "товаров",
       n === 1 ? "product" : "products",
+      { one: "товар", few: "товари", many: "товарів", other: "товару" }[
+        new Intl.PluralRules("uk").select(n)
+      ],
     )
   );
 }
@@ -1048,14 +1260,20 @@ function jump(hash) {
 function docs() {
   return {
     faq: [
-      t("Usein kysyttyä", "Частые вопросы", "FAQ"),
+      t("Usein kysyttyä", "Частые вопросы", "FAQ", "Поширені запитання"),
       [
         [
-          t("Onko kotiinkuljetusta?", "Есть доставка?", "Do you deliver?"),
+          t(
+            "Onko kotiinkuljetusta?",
+            "Есть доставка?",
+            "Do you deliver?",
+            "Чи є доставка?",
+          ),
           t(
             "Vain nouto myymälästä. Maksu tapahtuu noudettaessa.",
             "Только самовывоз с оплатой в магазине.",
             "Pickup only. Pay at the store.",
+            "Доступний лише самовивіз з оплатою в магазині.",
           ),
         ],
         [
@@ -1063,11 +1281,13 @@ function docs() {
             "Voinko vaihtaa myymälää?",
             "Можно сменить магазин?",
             "Can I switch stores?",
+            "Чи можна змінити магазин?",
           ),
           t(
             "Kyllä. Valitse uusi myymälä ylävalikosta. Tarkista sen jälkeen tuotteiden saatavuus ostoskorissa.",
             "Да, нажми на город в шапке сайта. Проверь наличие в корзине после смены магазина.",
             "Yes. Select the city in the header and check your basket for availability.",
+            "Так, натисніть назву міста вгорі сторінки. Після зміни магазину перевірте наявність товарів у кошику.",
           ),
         ],
         [
@@ -1075,32 +1295,51 @@ function docs() {
             "Milloin tilaus on valmis?",
             "Когда забирать заказ?",
             "When can I collect?",
+            "Коли можна забрати замовлення?",
           ),
           t(
             "Ensimmäinen tekstiviesti vahvistaa tilauksen vastaanoton. Lähde myymälään vasta toisen viestin jälkeen.",
             "Первое SMS подтверждает получение заказа. Приезжай после второго SMS о готовности.",
             "The first text confirms receipt. Come to the store after the second text says your order is ready.",
+            "Перше SMS підтверджує отримання замовлення. Приїжджайте після другого SMS про готовність.",
           ),
         ],
       ],
     ],
     terms: [
-      t("Tilaus- ja noutoehdot", "Заказ и самовывоз", "Order and pickup terms"),
+      t(
+        "Tilaus- ja noutoehdot",
+        "Заказ и самовывоз",
+        "Order and pickup terms",
+        "Замовлення та самовивіз",
+      ),
       [
         [
-          t("Tilauksen tarkistus", "Проверка заказа", "Order review"),
+          t(
+            "Tilauksen tarkistus",
+            "Проверка заказа",
+            "Order review",
+            "Перевірка замовлення",
+          ),
           t(
             "Voit tarkistaa ostoskorin ja yhteystiedot ennen asiointia. Verkkotilaus ei ole vielä käytössä. Tarkista hinnat ja saatavuus myymälästä.",
             "На сайте можно проверить корзину и контактные данные. Приём онлайн-заказов пока закрыт. Уточните цены и наличие в магазине.",
             "Review your basket and contact details here. Online ordering is not available yet. Check prices and availability with the store.",
+            "На сайті можна перевірити кошик і контактні дані. Онлайн-замовлення поки що недоступні. Ціни й наявність уточнюйте в магазині.",
           ),
         ],
         [
-          t("Nouto ja maksu", "Получение и оплата", "Pickup and payment"),
+          t(
+            "Nouto ja maksu",
+            "Получение и оплата",
+            "Pickup and payment",
+            "Отримання та оплата",
+          ),
           t(
             "Tuotteet noudetaan valitusta myymälästä ja maksetaan kassalla. Verkkomaksua ei ole.",
             "Заказ забирают в выбранном магазине и оплачивают на кассе. Онлайн-оплаты нет.",
             "Pay at the store when you collect your order. There is no online payment.",
+            "Заберіть замовлення у вибраному магазині й оплатіть його на касі. Онлайн-оплати немає.",
           ),
         ],
         [
@@ -1108,45 +1347,60 @@ function docs() {
             "Peruuttaminen ja reklamaatiot",
             "Отмена и претензии",
             "Cancellation and complaints",
+            "Скасування та скарги",
           ),
           t(
             "Voit muokata ostoskoria tai tyhjentää sen. Ota myymäläostokseen liittyvissä asioissa yhteyttä ostopaikkaan.",
             "Корзину можно изменить или очистить. По вопросам покупки обратитесь в магазин, где она сделана.",
             "You can edit or clear your basket. For an in-store purchase, contact the store where you bought the product.",
+            "Ви можете змінити вміст кошика або очистити його. З питань щодо покупки зверніться до магазину, де ви її зробили.",
           ),
         ],
       ],
     ],
     privacy: [
-      t("Tietosuojaseloste", "Конфиденциальность", "Privacy notice"),
+      t(
+        "Tietosuojaseloste",
+        "Конфиденциальность",
+        "Privacy notice",
+        "Політика конфіденційності",
+      ),
       [
+        [
+          t("Yritys", "Компания", "Company", "Компанія"),
+          company + " · Baltic Market",
+        ],
         [
           t(
             "Yhteystiedot ja ostoskori",
             "Контакты и корзина",
             "Contact details and basket",
+            "Контактні дані та кошик",
           ),
           t(
             "Yhteystiedot ja lisätiedot näkyvät vain selaimessasi. Niitä ei lähetetä myymälään. Sivusto tyhjentää lomakkeen, kun suljet ostoskorin. Ostoskori, kieli ja myymälä säilyvät laitteellasi, kunnes poistat ne.",
             "Контакты и комментарий видны только в браузере и не отправляются в магазин. При закрытии корзины сайт очищает форму. Корзина, язык и магазин хранятся на устройстве до удаления.",
             "Contact details and notes stay in your browser and are not sent to the store. The site clears the form when you close the basket. Your basket, language and store remain on this device until cleared.",
+            "Контактні дані й коментар залишаються у вашому браузері та не надсилаються до магазину. Коли ви закриваєте кошик, сайт очищає форму. Вміст кошика, мова й вибраний магазин зберігаються на пристрої до видалення.",
           ),
         ],
         [
-          t("Verkkopalvelu", "Хостинг", "Hosting"),
+          t("Verkkopalvelu", "Хостинг", "Hosting", "Хостинг"),
           t(
             "GitHub Pages tallentaa kävijän IP-osoitteen tietoturvaa varten. Google Maps avautuu vain reittilinkistä.",
             "GitHub Pages регистрирует IP-адрес для безопасности. Google Maps открывается только по ссылке маршрута.",
             "GitHub Pages logs IP addresses for security. Google Maps opens only if you follow a directions link.",
+            "GitHub Pages реєструє IP-адресу з міркувань безпеки. Карти Google відкриваються лише за посиланням на маршрут.",
           ) +
             ' <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Privacy →</a>',
         ],
         [
-          t("Oikeutesi", "Твои права", "Your rights"),
+          t("Oikeutesi", "Твои права", "Your rights", "Ваші права"),
           t(
             "Voit poistaa paikalliset tiedot alta. GitHubin käsittelemistä tiedoista voit kysyä GitHubilta. Voit tehdä valituksen tietosuojavaltuutetulle.",
             "Локальные данные можно удалить ниже. По поводу данных GitHub обратись в GitHub. Жалобу можно подать уполномоченному по защите данных.",
             "Clear local data below. Contact GitHub about data it processes. You can lodge a complaint with the Finnish Data Protection Ombudsman.",
+            "Локальні дані можна видалити нижче. Щодо даних, які обробляє GitHub, звертайтеся до GitHub. Ви можете подати скаргу уповноваженому із захисту даних Фінляндії.",
           ) +
             ' <a href="https://tietosuoja.fi/" target="_blank" rel="noopener noreferrer">Tietosuoja.fi →</a>',
         ],
@@ -1157,14 +1411,16 @@ function docs() {
         "Evästeet ja tallennus",
         "Cookies и хранение данных",
         "Cookies and storage",
+        "Файли cookie та зберігання даних",
       ),
       [
         [
-          t("localStorage", "localStorage", "localStorage"),
+          t("localStorage", "localStorage", "localStorage", "localStorage"),
           t(
             "Sivusto tallentaa selaimeesi vain kielen (lang), noutopaikan (bmStore) ja ostoskorin (bmCartV2). Emme käytä mainos- tai analytiikkaevästeitä. Tyhjennys poistaa myös ostoskorin.",
             "Сайт сохраняет язык (lang), магазин (bmStore) и корзину (bmCartV2). Рекламных и аналитических cookies нет. Очистка удалит и корзину.",
             "The site stores language (lang), pickup location (bmStore) and basket (bmCartV2) in your browser. No advertising or analytics cookies. Clearing this data empties your basket too.",
+            "Сайт зберігає у браузері мову (lang), магазин (bmStore) та кошик (bmCartV2). Ми не використовуємо рекламні чи аналітичні файли cookie. Очищення даних також видалить вміст кошика.",
           ),
         ],
       ],
@@ -1177,7 +1433,7 @@ function showDoc(k) {
     title,
     entries.map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join("") +
       (["privacy", "storage"].includes(k)
-        ? `<button onclick="clearData()">${t("Poista ostoskori ja asetukset", "Очистить корзину и настройки", "Clear basket and settings")}</button>`
+        ? `<button onclick="clearData()">${t("Poista ostoskori ja asetukset", "Очистить корзину и настройки", "Clear basket and settings", "Очистити кошик і налаштування")}</button>`
         : ""),
   );
 }
@@ -1188,6 +1444,7 @@ function clearData() {
         "Tyhjennetäänkö ostoskori ja asetukset?",
         "Удалить корзину и настройки?",
         "Clear basket and settings?",
+        "Видалити вміст кошика й налаштування?",
       ),
     )
   )
@@ -1197,9 +1454,9 @@ function clearData() {
 }
 function footer() {
   const d = docs();
-  return `<div><b>BALTIC MARKET</b><p>${t("Viisi myymälää Suomessa", "Пять магазинов в Финляндии", "Five stores in Finland")}</p><a href="#locations">${t("Myymälät ja yhteystiedot", "Магазины и контакты", "Stores and contacts")} →</a>${contacts()}</div>
-<div><strong>${t("Asiointi", "Покупателям", "Shopping")}</strong><a href="#catalog">${t("Tuotteet", "Каталог", "Products")}</a><a href="#about">${aboutTitle()}</a><a href="#how">${stepsTitle()}</a></div>
-<div><strong>${t("Tietoa", "Информация", "Information")}</strong>${Object.keys(
+  return `<div><b>BALTIC MARKET <span class="company">· ${company}</span></b><p>${t("Viisi myymälää Suomessa", "Пять магазинов в Финляндии", "Five stores in Finland", "П’ять магазинів у Фінляндії")}</p><a href="#locations">${t("Myymälät ja yhteystiedot", "Магазины и контакты", "Stores and contacts", "Магазини та контакти")} →</a>${contacts()}</div>
+<div><strong>${t("Asiointi", "Покупателям", "Shopping", "Покупцям")}</strong><a href="#catalog">${t("Tuotteet", "Каталог", "Products", "Каталог")}</a><a href="#about">${aboutTitle()}</a><a href="#how">${stepsTitle()}</a></div>
+<div><strong>${t("Tietoa", "Информация", "Information", "Інформація")}</strong>${Object.keys(
     d,
   )
     .map((k) => `<button onclick="showDoc('${k}')">${d[k][0]}</button>`)
@@ -1233,8 +1490,8 @@ function updateHours() {
   const { group, open } = hoursNow();
   status.classList.toggle("open", open);
   status.textContent = open
-    ? t("Avoinna nyt", "Открыто", "Open now")
-    : t("Suljettu", "Закрыто", "Closed");
+    ? t("Avoinna nyt", "Открыто", "Open now", "Відчинено")
+    : t("Suljettu", "Закрыто", "Closed", "Зачинено");
   document
     .querySelectorAll(".schedule li")
     .forEach((el, i) => el.classList.toggle("today", i === group));
@@ -1244,9 +1501,10 @@ function hoursPanel() {
     ["Ma–pe", "La", "Su"],
     ["Пн–пт", "Сб", "Вс"],
     ["Mon–Fri", "Sat", "Sun"],
+    ["Пн–пт", "Сб", "Нд"],
   );
   const times = ["10:00–19:00", "11:00–19:00", "11:00–18:00"];
-  return `<div class="store-info"><div><h3>${t("Kaikki myymälät", "Все магазины", "All stores")} <span id="openNow"></span></h3>${contacts()}</div>
+  return `<div class="store-info"><div><h3>${t("Kaikki myymälät", "Все магазины", "All stores", "Усі магазини")} <span id="openNow"></span></h3>${contacts()}</div>
  <ul class="schedule">${labels.map((day, i) => `<li><span>${day}</span>${lang === "FI" ? times[i].replaceAll(":", ".") : times[i]}</li>`).join("")}</ul></div>`;
 }
 setInterval(updateHours, 15000);
@@ -1266,7 +1524,9 @@ function weekly() {
     })
     .filter(Boolean);
   return (
-    heading(t("Viikon poiminnat", "Выбор недели", "This week’s picks")) +
+    heading(
+      t("Viikon poiminnat", "Выбор недели", "This week’s picks", "Вибір тижня"),
+    ) +
     '<div class="grid">' +
     picks.map(card).join("") +
     "</div>"

@@ -13,7 +13,7 @@
     />
     <link rel="icon" href="assets/logo.webp" />
     <title>Baltic Market</title>
-    <link rel="stylesheet" href="style.css?v=3.5" />
+    <link rel="stylesheet" href="style.css?v=3.6" />
   </head>
   <body>
     <div class="top">
@@ -28,9 +28,10 @@
       <div class="tools">
         <button id="city" onclick="pick()"></button
         ><select id="lang" aria-label="Language">
-          <option>FI</option>
-          <option>RU</option>
-          <option>EN</option></select
+          <option lang="fi">FI</option>
+          <option lang="en">EN</option>
+          <option lang="ru">RU</option>
+          <option lang="uk">UA</option></select
         ><button id="cartBtn" aria-label="Cart / Ostoskori / Корзина">
           <svg
             width="23"
@@ -56,8 +57,8 @@
     </dialog>
     <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
     <div id="toast" role="status" aria-live="polite"></div>
-    <script src="catalog-data.js?v=2.1"></script>
-    <script src="promotions.js?v=3.5"></script>
-    <script src="app.js?v=3.5"></script>
+    <script src="catalog-data.js?v=3.6"></script>
+    <script src="promotions.js?v=3.6"></script>
+    <script src="app.js?v=3.6"></script>
   </body>
 </html>

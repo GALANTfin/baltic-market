@@ -22,6 +22,12 @@ window.marketPromotions = {
       alt: "New arrivals in the Baltic Market seafood section",
       link: "Shop new arrivals",
     },
+    UA: {
+      title: "Новинки",
+      text: "У магазинах Baltic Market з’явилися нові рибні продукти.",
+      alt: "Новинки рибного відділу Baltic Market",
+      link: "Переглянути новинки",
+    },
   },
   offer: {
     enabled: true,
@@ -40,6 +46,11 @@ window.marketPromotions = {
       label: "Weekly offer",
       title: "Every Thursday",
       text: "Save on all products at all Baltic Market stores.",
+    },
+    UA: {
+      label: "Акція тижня",
+      title: "Щочетверга",
+      text: "Знижка на всі товари в усіх магазинах Baltic Market.",
     },
   },
 };

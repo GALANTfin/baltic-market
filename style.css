@@ -2756,3 +2756,17 @@ h3,
     font-size: 11px;
   }
 }
+#footer .company {
+  letter-spacing: normal;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #d4e7fc;
+}
+html[lang="uk"] .hero h1 {
+  font-size: clamp(30px, 4.6vw, 68px);
+}
+@media (max-width: 850px) {
+  html[lang="uk"] .hero h1 {
+    font-size: clamp(29px, 8.5vw, 46px);
+  }
+}
