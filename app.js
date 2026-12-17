@@ -223,17 +223,6 @@ function highlightLocation(pin, index) {
 function heading(a, b = "") {
   return '<div class="sectionHead"><h2>' + a + "</h2>" + b + "</div>";
 }
-function demo() {
-  return (
-    '<div class="demo-note">' +
-    t(
-      "Esittelyversio · hinnat ja saatavuus ovat esimerkkitietoja. Tilauksia ei lähetetä.",
-      "Демоверсия · цены и остатки условные. Заказы не отправляются.",
-      "Demo · prices and stock are illustrative. Orders are not sent.",
-    ) +
-    "</div>"
-  );
-}
 const storeOptions = () =>
   '<option disabled value="">' +
   t("Valitse myymälä", "Выберите магазин", "Choose a store") +
@@ -432,7 +421,92 @@ function detail(p) {
     "</p></div></div></section>"
   );
 }
+let draft = {};
+function captureContact() {
+  const form = $("#checkout");
+  if (form && $("#drawer").open) draft = Object.fromEntries(new FormData(form));
+}
+function contactFields() {
+  const fields = [
+    [
+      "name",
+      "text",
+      t("Etu- ja sukunimi", "Имя и фамилия", "Full name"),
+      t("Esim. Toni Salmela", "Например, Тони Салмела", "E.g. Toni Salmela"),
+    ],
+    [
+      "phone",
+      "tel",
+      t("Puhelinnumero", "Номер телефона", "Phone number"),
+      "+358 40 123 4567",
+    ],
+    [
+      "email",
+      "email",
+      t(
+        "Sähköposti (valinnainen)",
+        "Эл. почта (необязательно)",
+        "Email (optional)",
+      ),
+      "toni.salmela@example.com",
+    ],
+    [
+      "note",
+      "textarea",
+      t(
+        "Lisätiedot (valinnainen)",
+        "Комментарий (необязательно)",
+        "Notes (optional)",
+      ),
+      t(
+        "Esim. Pakkaa pakasteet erikseen.",
+        "Например, упакуйте заморозку отдельно.",
+        "E.g. Please pack frozen items separately.",
+      ),
+    ],
+  ];
+  return fields
+    .map(([key, type, label, hint]) => {
+      const value = esc(draft[key] || "");
+      const control =
+        type === "textarea"
+          ? `<textarea rows="2" name="note" maxlength="400" placeholder="${hint}">${value}</textarea>`
+          : `<input type="${type}" name="${key}" autocomplete="${key === "phone" ? "tel" : key}" placeholder="${hint}" value="${value}" maxlength="${key === "phone" ? 24 : 120}" ${key === "email" ? "" : "required"}>`;
+      return `<label>${label}${control}</label>`;
+    })
+    .join("");
+}
+function validateContact(form) {
+  const n = form.elements.namedItem("name"),
+    p = form.elements.namedItem("phone");
+  n.setCustomValidity(
+    n.value.trim()
+      ? ""
+      : t("Kirjoita nimesi.", "Введи имя и фамилию.", "Enter your name."),
+  );
+  p.setCustomValidity(
+    /^\+?\d{7,15}$/.test(p.value.replace(/[\s()-]/g, ""))
+      ? ""
+      : t(
+          "Tarkista puhelinnumero.",
+          "Проверь номер телефона.",
+          "Check your phone number.",
+        ),
+  );
+  return form.reportValidity();
+}
+$("#cartContent").addEventListener("input", (e) =>
+  e.target.setCustomValidity?.(""),
+);
+$("#drawer").addEventListener("close", () => {
+  draft = {};
+  $("#cartContent").replaceChildren();
+});
 function drawCart() {
+  captureContact();
+  if (!count()) draft = {};
+  const scroll = $("#checkout .drawer-body")?.scrollTop || 0;
+
   const invalid = Object.entries(cart).some(
     ([id, n]) => store && n > stock(product(id)),
   );
@@ -509,9 +583,9 @@ function drawCart() {
           : "") +
         '</div><div class="checkout-block"><h3>02 / ' +
         t("Yhteystiedot", "Контактные данные", "Contact details") +
-        "</h3><p>" +
-        t("Esimerkkitiedot", "Пример данных", "Sample details") +
-        ' · Aino Esimerkki<br>+358 40 XXX XXXX<br>aino@example.invalid</p><div class="legalLinks"><button type="button" onclick="showDoc(&quot;privacy&quot;)">' +
+        "</h3>" +
+        contactFields() +
+        '<div class="legalLinks"><button type="button" onclick="showDoc(&quot;privacy&quot;)">' +
         docs().privacy[0] +
         '</button><button type="button" onclick="showDoc(&quot;terms&quot;)">' +
         docs().terms[0] +
@@ -529,9 +603,7 @@ function drawCart() {
         (invalid ? "disabled" : "") +
         ">" +
         confirmLabel() +
-        " →</button><small>" +
-        demoNote() +
-        "</small></div></form>"
+        " →</button></div></form>"
       : '<div class="empty-cart">' +
         icon("bag") +
         "<h3>" +
@@ -539,9 +611,14 @@ function drawCart() {
         '</h3><a class="primary-link" href="#catalog" onclick="$(\'#drawer\').close()">' +
         t("Tutustu tuotteisiin", "К каталогу", "Browse products") +
         " →</a></div>");
+  if ($("#checkout .drawer-body"))
+    $("#checkout .drawer-body").scrollTop = scroll;
 }
 function previewOrder(e) {
   e.preventDefault();
+  if (!validateContact(e.currentTarget)) return;
+  captureContact();
+
   if (
     !store ||
     !count() ||
@@ -552,10 +629,19 @@ function previewOrder(e) {
   el.innerHTML =
     '<div class="drawer-header"><h2>' +
     t("Tilauksen esikatselu", "Предпросмотр заказа", "Order preview") +
-    '</h2><button class="close" onclick="$(\'#drawer\').close()">×</button></div><div class="drawer-body preview"><span class="preview-mark">✓</span><h3>' +
-    t("Demotilaus tarkistettu", "Демозаказ проверен", "Demo order reviewed") +
-    "</h3><p>" +
-    demoNote() +
+    '</h2><button class="close" onclick="$(\'#drawer\').close()">×</button></div><div class="drawer-body preview"><p>' +
+    t(
+      "Verkkotilaus ei ole vielä käytössä. Voit kysyä saatavuudesta myymälästä.",
+      "Приём заказов на сайте пока закрыт. Наличие можно уточнить в магазине.",
+      "Online ordering is not available yet. Contact the store to check availability.",
+    ) +
+    "</p>" +
+    contacts() +
+    '<p class="review-contact">' +
+    [draft.name, draft.phone, draft.email, draft.note]
+      .filter(Boolean)
+      .map(esc)
+      .join("<br>") +
     "</p><p><b>" +
     esc(store) +
     "</b><br>" +
@@ -766,14 +852,7 @@ const stepsTitle = () => t("Näin tilaat", "Как заказать", "How to or
 const reduceMotion = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches;
 function confirmLabel() {
-  return t("Vahvista tilaus", "Подтвердить заказ", "Confirm order");
-}
-function demoNote() {
-  return t(
-    "Esittelyversiossa tilausta tai tekstiviestejä ei lähetetä.",
-    "В демоверсии заказ и SMS не отправляются.",
-    "The demo does not send orders or text messages.",
-  );
+  return t("Tarkista tilaus", "Проверить заказ", "Review order");
 }
 function about() {
   const steps = [
@@ -786,7 +865,7 @@ function about() {
       ),
     ],
     [
-      t("Vahvista tilaus", "Подтверди заказ", "Confirm your order"),
+      confirmLabel(),
       t(
         "Tarkista ostoskorissa tuotteet, noutopaikka ja puhelinnumero. Paina ”" +
           confirmLabel() +
@@ -825,7 +904,7 @@ function about() {
     ],
   ];
   return `<section class="section" id="about"><div class="story"><div><span class="eyebrow">${aboutTitle()}</span><h2>${t("Pala Baltiaa lähelläsi", "Балтия рядом", "A taste of the Baltics")}</h2></div><p>${t("Baltic Market tuo Baltian ja muun Euroopan makuja viiteen kaupunkiin Suomessa. Meiltä löydät niin aamupöydän rahkat ja kefiirit kuin juhlapöydän kalat ja makeiset. Tutustu valikoimaan ja valitse oma noutomyymäläsi.", "В пяти городах Финляндии мы собрали продукты из Балтии и других стран Европы. Здесь можно найти творог к завтраку, пельмени на ужин и любимые сладости к чаю. Выбери ближайший магазин и посмотри, что есть на полках.", "Baltic Market brings flavours from the Baltics and across Europe to five cities in Finland. From curd cheese for breakfast to dumplings for dinner and sweets for tea, explore the range at your nearest store.")}</p></div>
-<div id="how"><h2>${stepsTitle()}</h2><ol class="steps">${steps.map(([title, desc], i) => `<li style="--step:${i}"><span>${art([9, 11, 12, 13, 10][i])}<b>${i + 1}</b></span><h3>${title}</h3><p>${desc}</p></li>`).join("")}</ol><p class="how-note">${demoNote()}</p></div></section>
+<div id="how"><h2>${stepsTitle()}</h2><ol class="steps">${steps.map(([title, desc], i) => `<li style="--step:${i}"><span>${art([9, 11, 12, 13, 10][i])}<b>${i + 1}</b></span><h3>${title}</h3><p>${desc}</p></li>`).join("")}</ol></div></section>
 <section class="section" id="locations">${heading(shopTitle(), '<button class="pick" onclick="pick()">' + (store || chooseTitle()) + " ↓</button>")}${hoursPanel()}${locationsMap()}</section>`;
 }
 function startSteps() {
@@ -972,9 +1051,7 @@ function docs() {
             "Ensimmäinen tekstiviesti vahvistaa tilauksen vastaanoton. Lähde myymälään vasta toisen viestin jälkeen.",
             "Первое SMS подтверждает получение заказа. Приезжай после второго SMS о готовности.",
             "The first text confirms receipt. Come to the store after the second text says your order is ready.",
-          ) +
-            " " +
-            demoNote(),
+          ),
         ],
       ],
     ],
@@ -982,19 +1059,19 @@ function docs() {
       t("Tilaus- ja noutoehdot", "Заказ и самовывоз", "Order and pickup terms"),
       [
         [
-          t("Esittelyversio", "Демоверсия", "Demo shop"),
+          t("Tilauksen tarkistus", "Проверка заказа", "Order review"),
           t(
-            "Hinnat, tuotteet ja saldot ovat esimerkkejä. Tarkistus ei lähetä tilausta, muodosta sopimusta eikä velvoita maksuun.",
-            "Цены, товары и остатки демонстрационные. Просмотр заказа ничего не отправляет, договор и обязанность оплаты не возникают.",
-            "Products, prices and stock are illustrative. Reviewing a basket does not send an order, create a contract or require payment.",
+            "Voit tarkistaa ostoskorin ja yhteystiedot ennen asiointia. Verkkotilaus ei ole vielä käytössä. Tarkista hinnat ja saatavuus myymälästä.",
+            "На сайте можно проверить корзину и контактные данные. Приём онлайн-заказов пока закрыт. Уточните цены и наличие в магазине.",
+            "Review your basket and contact details here. Online ordering is not available yet. Check prices and availability with the store.",
           ),
         ],
         [
           t("Nouto ja maksu", "Получение и оплата", "Pickup and payment"),
           t(
-            "Esimerkissä tuotteet noudetaan valitusta myymälästä ja maksetaan kassalla. Verkkomaksua ei ole.",
-            "В примере заказ забирают в выбранном магазине и оплачивают на кассе. Онлайн-оплаты нет.",
-            "The example uses in-store pickup and payment at checkout. There is no online payment.",
+            "Tuotteet noudetaan valitusta myymälästä ja maksetaan kassalla. Verkkomaksua ei ole.",
+            "Заказ забирают в выбранном магазине и оплачивают на кассе. Онлайн-оплаты нет.",
+            "Pay at the store when you collect your order. There is no online payment.",
           ),
         ],
         [
@@ -1004,9 +1081,9 @@ function docs() {
             "Cancellation and complaints",
           ),
           t(
-            "Demotilausta ei tarvitse peruuttaa. Poista tuotteet ostoskorista. Jos asia koskee myymäläostosta, ota yhteys kyseiseen myymälään.",
-            "Демозаказ отменять не нужно. Просто удали товары из корзины. По вопросам реальной покупки обратись в магазин, где она сделана.",
-            "No cancellation is needed for a demo. Remove items from the basket. For an in-store purchase, contact the store where you bought the product.",
+            "Voit muokata ostoskoria tai tyhjentää sen. Ota myymäläostokseen liittyvissä asioissa yhteyttä ostopaikkaan.",
+            "Корзину можно изменить или очистить. По вопросам покупки обратитесь в магазин, где она сделана.",
+            "You can edit or clear your basket. For an in-store purchase, contact the store where you bought the product.",
           ),
         ],
       ],
@@ -1015,11 +1092,15 @@ function docs() {
       t("Tietosuojaseloste", "Конфиденциальность", "Privacy notice"),
       [
         [
-          t("Demokauppa", "Демомагазин", "Demo shop"),
           t(
-            "Lomakkeessa käytetään kuvitteellisia yhteystietoja. Tilaustietoja ei lähetetä myymälään. Ostoskori, kieli ja myymälä säilyvät laitteellasi, kunnes poistat ne.",
-            "Форма использует вымышленные контакты. Заказ не передаётся магазину. Корзина, язык и магазин хранятся на устройстве до удаления.",
-            "The form uses fictional contact details. No order is sent to a store. Your basket, language and store remain on this device until cleared.",
+            "Yhteystiedot ja ostoskori",
+            "Контакты и корзина",
+            "Contact details and basket",
+          ),
+          t(
+            "Yhteystiedot ja lisätiedot näkyvät vain selaimessasi. Niitä ei lähetetä myymälään. Sivusto tyhjentää lomakkeen, kun suljet ostoskorin. Ostoskori, kieli ja myymälä säilyvät laitteellasi, kunnes poistat ne.",
+            "Контакты и комментарий видны только в браузере и не отправляются в магазин. При закрытии корзины сайт очищает форму. Корзина, язык и магазин хранятся на устройстве до удаления.",
+            "Contact details and notes stay in your browser and are not sent to the store. The site clears the form when you close the basket. Your basket, language and store remain on this device until cleared.",
           ),
         ],
         [
