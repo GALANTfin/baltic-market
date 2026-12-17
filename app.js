@@ -655,6 +655,7 @@ function render(scroll = false) {
   drawCart();
   observe();
   startSteps();
+  updateHours();
   if (
     (scroll || !didRender) &&
     ["about", "locations", "how", "stores"].includes(route)
@@ -798,7 +799,7 @@ function about() {
   ];
   return `<section class="section" id="about"><div class="story"><div><span class="eyebrow">${aboutTitle()}</span><h2>${t("Pala Baltiaa lähelläsi", "Балтия рядом", "A taste of the Baltics")}</h2></div><p>${t("Baltic Market tuo Baltian ja muun Euroopan makuja viiteen kaupunkiin Suomessa. Meiltä löydät niin aamupöydän rahkat ja kefiirit kuin juhlapöydän kalat ja makeiset. Tutustu valikoimaan ja valitse oma noutomyymäläsi.", "В пяти городах Финляндии мы собрали продукты из Балтии и других стран Европы. Здесь можно найти творог к завтраку, пельмени на ужин и любимые сладости к чаю. Выбери ближайший магазин и посмотри, что есть на полках.", "Baltic Market brings flavours from the Baltics and across Europe to five cities in Finland. From curd cheese for breakfast to dumplings for dinner and sweets for tea, explore the range at your nearest store.")}</p></div>
 <div id="how"><h2>${stepsTitle()}</h2><ol class="steps">${steps.map(([title, desc], i) => `<li style="--step:${i}"><span>${art(i + 8)}<b>${i + 1}</b></span><h3>${title}</h3><p>${desc}</p></li>`).join("")}</ol></div></section>
-<section class="section" id="locations">${heading(shopTitle(), '<button class="pick" onclick="pick()">' + (store || chooseTitle()) + " ↓</button>")}${locationsMap()}</section>`;
+<section class="section" id="locations">${heading(shopTitle(), '<button class="pick" onclick="pick()">' + (store || chooseTitle()) + " ↓</button>")}${hoursPanel()}${locationsMap()}</section>`;
 }
 function startSteps() {
   const el = $(".steps");
@@ -1057,7 +1058,7 @@ function clearData() {
 }
 function footer() {
   const d = docs();
-  return `<div><b>BALTIC MARKET</b><p>${t("Viisi myymälää Suomessa", "Пять магазинов в Финляндии", "Five stores in Finland")}</p><a href="#locations">${t("Myymälät ja yhteystiedot", "Магазины и контакты", "Stores and contacts")} →</a></div>
+  return `<div><b>BALTIC MARKET</b><p>${t("Viisi myymälää Suomessa", "Пять магазинов в Финляндии", "Five stores in Finland")}</p><a href="#locations">${t("Myymälät ja yhteystiedot", "Магазины и контакты", "Stores and contacts")} →</a>${contacts()}</div>
 <div><strong>${t("Asiointi", "Покупателям", "Shopping")}</strong><a href="#catalog">${t("Tuotteet", "Каталог", "Products")}</a><a href="#about">${aboutTitle()}</a><a href="#how">${stepsTitle()}</a></div>
 <div><strong>${t("Tietoa", "Информация", "Information")}</strong>${Object.keys(
     d,
@@ -1065,6 +1066,52 @@ function footer() {
     .map((k) => `<button onclick="showDoc('${k}')">${d[k][0]}</button>`)
     .join("")}</div>`;
 }
+
+const phoneNumber = "+358 41 491 9681";
+function contacts() {
+  const digits = phoneNumber.replace(/\D/g, "");
+  return `<div class="store-links"><a href="tel:+${digits}">${phoneNumber}</a><a href="https://wa.me/${digits}" target="_blank" rel="noopener noreferrer">WhatsApp →</a></div>`;
+}
+const helsinkiClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Helsinki",
+  weekday: "short",
+  hour: "2-digit",
+  hourCycle: "h23",
+});
+function hoursNow(date = new Date()) {
+  const { weekday, hour } = Object.fromEntries(
+    helsinkiClock.formatToParts(date).map(({ type, value }) => [type, value]),
+  );
+  const group = weekday === "Sun" ? 2 : weekday === "Sat" ? 1 : 0;
+  const open =
+    Number(hour) >= (group === 0 ? 10 : 11) &&
+    Number(hour) < (group === 2 ? 18 : 19);
+  return { group, open };
+}
+function updateHours() {
+  const status = $("#openNow");
+  if (!status) return;
+  const { group, open } = hoursNow();
+  status.classList.toggle("open", open);
+  status.textContent = open
+    ? t("Avoinna nyt", "Открыто", "Open now")
+    : t("Suljettu", "Закрыто", "Closed");
+  document
+    .querySelectorAll(".schedule li")
+    .forEach((el, i) => el.classList.toggle("today", i === group));
+}
+function hoursPanel() {
+  const labels = t(
+    ["Ma–pe", "La", "Su"],
+    ["Пн–пт", "Сб", "Вс"],
+    ["Mon–Fri", "Sat", "Sun"],
+  );
+  const times = ["10:00–19:00", "11:00–19:00", "11:00–18:00"];
+  return `<div class="store-info"><div><h3>${t("Kaikki myymälät", "Все магазины", "All stores")} <span id="openNow"></span></h3>${contacts()}</div>
+ <ul class="schedule">${labels.map((day, i) => `<li><span>${day}</span>${lang === "FI" ? times[i].replaceAll(":", ".") : times[i]}</li>`).join("")}</ul></div>`;
+}
+setInterval(updateHours, 15000);
+document.addEventListener("visibilitychange", updateHours);
 
 let didRender = false;
 cleanLogo();

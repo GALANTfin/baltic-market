@@ -2427,3 +2427,102 @@ h3,
 #sheet .close {
   flex-shrink: 0;
 }
+.store-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  border: 1px solid #dfeaf6;
+  background: #f5f9fe;
+  border-radius: 17px;
+  padding: 18px 22px;
+  margin-bottom: 16px;
+}
+.store-info h3,
+.store-links {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.store-info h3 {
+  font-size: 17px;
+  margin-bottom: 5px;
+}
+.store-links a {
+  font-size: 14px;
+  color: #07579d;
+  font-weight: 650;
+  white-space: nowrap;
+  line-height: 2;
+}
+.store-links a:hover {
+  text-decoration: underline;
+}
+#openNow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #586878;
+  font:
+    600 12px Inter,
+    sans-serif;
+}
+#openNow.open {
+  color: #13704f;
+}
+#openNow:before {
+  content: "";
+  background: currentColor;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.schedule {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 22px;
+  font-size: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.schedule span {
+  display: block;
+  color: #54697e;
+  font-size: 13px;
+  margin-bottom: 3px;
+}
+.schedule .today,
+.schedule .today span {
+  color: #07579d;
+  font-weight: 700;
+}
+@media (max-width: 850px) {
+  .store-info {
+    padding: 14px;
+    gap: 9px;
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .schedule {
+    justify-content: space-between;
+    gap: 4px;
+    border-top: 1px solid #dce7f1;
+    padding-top: 10px;
+    font-size: clamp(11px, 3.2vw, 14px);
+  }
+  .store-info h3 {
+    gap: 9px;
+    font-size: 16px;
+  }
+  .store-links {
+    gap: 4px 12px;
+  }
+  .store-links a {
+    font-size: 13px;
+  }
+}
