@@ -2726,3 +2726,33 @@ h3,
     font-size: 13px;
   }
 }
+.product-media {
+  position: relative;
+}
+.new-badge {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 20px;
+  padding: 5px 10px;
+  background: #07579d;
+  color: white;
+  font:
+    650 12px/1.2 Inter,
+    sans-serif;
+  box-shadow: 0 2px 6px #082c541c;
+}
+.categories button[data-cat="-2"]:not(.active) {
+  color: #07579d;
+  background: #e1f1ff;
+}
+@media (max-width: 480px) {
+  .new-badge {
+    top: 6px;
+    left: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+}

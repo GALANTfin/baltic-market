@@ -3,23 +3,24 @@ window.marketPromotions = {
   arrival: {
     enabled: true,
     image: "assets/seafood.webp",
+    productIds: ["herring", "mackerel", "roe", "salmon"],
     FI: {
       title: "Uutuudet",
-      text: "Uusimmat tulokkaat löydät kalaosastolta. Katso, mitä omaan myymälääsi on saapunut.",
+      text: "Baltic Marketin myymälöihin on saapunut uusia kalatuotteita.",
       alt: "Baltic Marketin uutuuksia kalaosastolta",
-      link: "Tutustu valikoimaan",
+      link: "Katso uutuudet",
     },
     RU: {
       title: "Новинки",
-      text: "Последнее поступление — в рыбном отделе. Посмотри, что появилось в твоём магазине.",
+      text: "В магазинах Baltic Market новое поступление рыбных продуктов.",
       alt: "Новинки рыбного отдела Baltic Market",
-      link: "Смотреть ассортимент",
+      link: "Смотреть новинки",
     },
     EN: {
       title: "New arrivals",
-      text: "Our latest arrivals are in the seafood section. See what’s new at your local store.",
+      text: "Discover the latest seafood arrivals at Baltic Market stores.",
       alt: "New arrivals in the Baltic Market seafood section",
-      link: "Browse products",
+      link: "Shop new arrivals",
     },
   },
   offer: {
@@ -28,17 +29,17 @@ window.marketPromotions = {
     FI: {
       label: "Torstaietu",
       title: "Joka torstai",
-      text: "Alennus koskee kaikkia tuotteita kaikissa viidessä myymälässämme.",
+      text: "Alennus koskee kaikkia tuotteita kaikissa Baltic Marketin myymälöissä.",
     },
     RU: {
       label: "Акция недели",
       title: "Каждый четверг",
-      text: "Скидка на все товары во всех пяти магазинах Baltic Market.",
+      text: "Скидка на все товары во всех магазинах Baltic Market.",
     },
     EN: {
       label: "Weekly offer",
       title: "Every Thursday",
-      text: "Save on all products at all five Baltic Market stores.",
+      text: "Save on all products at all Baltic Market stores.",
     },
   },
 };

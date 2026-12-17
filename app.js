@@ -131,12 +131,25 @@ const media = (p) =>
       t("Kuva tulossa", "Фото скоро", "Photo coming soon") +
       "</span></div>";
 const addLabel = () => t("Lisää koriin", "В корзину", "Add to cart");
+const NEW_ITEMS = -2;
+const arrivalIds = new Set(window.marketPromotions?.arrival?.productIds || []);
+const newTitle = () => t("Uutuudet", "Новинки", "New arrivals");
+function categoryOptions() {
+  return [
+    [-1, t("Kaikki", "Все", "All")],
+    ...(arrivalIds.size ? [[NEW_ITEMS, newTitle()]] : []),
+    ...cats().map((c, i) => [i, c]),
+  ];
+}
 function card(p) {
   const ok = stock(p) > 0;
   return (
     '<article class="product"><a class="product-media" href="#product/' +
     p.id +
     '">' +
+    (arrivalIds.has(p.id)
+      ? `<span class="new-badge">${t("Uutuus", "Новинка", "New")}</span>`
+      : "") +
     media(p) +
     '</a><div class="info"><span class="muted">' +
     cats()[p.category] +
@@ -305,7 +318,7 @@ function promotions() {
     arrival?.enabled && news
       ? `<div class="feature-banner">
  <div><span class="eyebrow">Baltic Market</span><h2>${esc(news.title)}</h2><p>${esc(news.text)}</p>
- <a class="primary-link light" href="#catalog" onclick="onlyStock=false;cat=-1;query=''">${esc(news.link)} →</a></div>
+ <a class="primary-link light" href="#new" onclick="onlyStock=false;sort='default';query=''">${esc(news.link)} →</a></div>
  <figure><img loading="lazy" src="${esc(arrival.image)}" alt="${esc(news.alt)}"></figure></div>`
       : "";
   const ticket =
@@ -343,18 +356,10 @@ function catalog() {
     '</option><option value="high">' +
     t("Hinta: laskeva", "Цена: по убыванию", "Price: high to low") +
     '</option></select></label></div><div class="categories">' +
-    [t("Kaikki", "Все", "All"), ...cats()]
+    categoryOptions()
       .map(
-        (c, i) =>
-          '<button class="' +
-          (cat === i - 1 ? "active" : "") +
-          '" aria-pressed="' +
-          (cat === i - 1) +
-          '" onclick="switchCat(' +
-          (i - 1) +
-          ')">' +
-          c +
-          "</button>",
+        ([id, label]) =>
+          `<button data-cat="${id}" class="${cat === id ? "active" : ""}" aria-pressed="${cat === id}" onclick="switchCat(${id})">${esc(label)}</button>`,
       )
       .join("") +
     '</div><div class="catalog-meta"><span id="resultCount" aria-live="polite"></span><label class="check"><input type="checkbox" ' +
@@ -369,10 +374,16 @@ function filter() {
   if (!el) return;
   let list = PRODUCTS.filter(
     (p) =>
-      (cat < 0 || p.category === cat) &&
+      (cat === NEW_ITEMS
+        ? arrivalIds.has(p.id)
+        : cat === -1 || p.category === cat) &&
       (!onlyStock || stock(p) > 0) &&
       matches(p),
   );
+  if (sort === "default")
+    list.sort(
+      (a, b) => Number(arrivalIds.has(b.id)) - Number(arrivalIds.has(a.id)),
+    );
   if (sort === "low") list.sort((a, b) => a.priceCents - b.priceCents);
   if (sort === "high") list.sort((a, b) => b.priceCents - a.priceCents);
   $("#resultCount").textContent = resultText(list.length);
@@ -392,8 +403,8 @@ function detail(p) {
       "</a></section>"
     );
   return (
-    '<section class="section detail-page"><a href="#catalog">← ' +
-    t("Tuotteet", "Каталог", "Products") +
+    `<section class="section detail-page"><a href="${cat === NEW_ITEMS ? "#new" : "#catalog"}">← ` +
+    (cat === NEW_ITEMS ? newTitle() : t("Tuotteet", "Каталог", "Products")) +
     '</a><div class="detail"><div class="detail-media">' +
     media(p) +
     '</div><div><span class="eyebrow">' +
@@ -693,6 +704,10 @@ function render(scroll = false) {
   document.documentElement.lang = lang.toLowerCase();
   $("#lang").value = lang;
   let route = location.hash.slice(1) || "home";
+  if (route === "new") {
+    cat = NEW_ITEMS;
+    route = "catalog";
+  } else if (route === "catalog" && cat === NEW_ITEMS) cat = -1;
   $("#nav").innerHTML = [
     ["home", t("Etusivu", "Главная", "Home")],
     ["catalog", t("Tuotteet", "Каталог", "Products")],
@@ -754,7 +769,7 @@ function render(scroll = false) {
   } else if (scroll) window.scrollTo(0, 0);
   didRender = true;
   const active = $(".categories .active");
-  if (active)
+  if (active && cat !== NEW_ITEMS)
     active.parentNode.scrollLeft =
       active.offsetLeft - active.parentNode.offsetLeft - 10;
 }
@@ -1009,9 +1024,11 @@ function resultText(n) {
 }
 function switchCat(i) {
   cat = i;
-  document.querySelectorAll(".categories button").forEach((el, k) => {
-    el.classList.toggle("active", k === i + 1);
-    el.setAttribute("aria-pressed", k === i + 1);
+  if (location.hash === "#new" || i === NEW_ITEMS)
+    history.replaceState(null, "", i === NEW_ITEMS ? "#new" : "#catalog");
+  document.querySelectorAll(".categories button").forEach((el) => {
+    el.classList.toggle("active", Number(el.dataset.cat) === i);
+    el.setAttribute("aria-pressed", Number(el.dataset.cat) === i);
   });
   filter();
   if (!reduceMotion())
