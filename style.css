@@ -1551,8 +1551,8 @@ body:has(dialog[open]) {
   opacity: 0;
   transform: translateY(16px);
   transition:
-    opacity 0.37s,
-    transform 0.37s;
+    opacity 0.74s,
+    transform 0.74s;
 }
 .motion-ready.shown {
   opacity: 1;
@@ -2059,7 +2059,8 @@ h3,
   font-size: 20px;
 }
 .steps.play li {
-  animation: appear 0.5s ease-out calc(var(--step) * 0.32s) backwards;
+  animation: step-in 0.86s cubic-bezier(0.2, 0.75, 0.22, 1)
+    calc(var(--step) * 0.66s) backwards;
 }
 @keyframes appear {
   from {
@@ -2769,4 +2770,187 @@ html[lang="uk"] .hero h1 {
   html[lang="uk"] .hero h1 {
     font-size: clamp(29px, 8.5vw, 46px);
   }
+}
+.product .product-media img,
+.cart-media img,
+.detail .detail-media img {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  display: block;
+  padding: 0;
+  object-fit: cover;
+  aspect-ratio: 1;
+  border-radius: inherit;
+}
+.product-media:has(img),
+.detail-media:has(img) {
+  perspective: 850px;
+  background: #edf5fc;
+}
+.detail-media:has(img) {
+  width: 100%;
+  margin-inline: auto;
+  box-shadow: 0 12px 40px #0e3c6512;
+}
+.cart-media img {
+  max-width: 100%;
+}
+@media (min-width: 851px) {
+  .detail-media:has(img) {
+    position: sticky;
+    top: 118px;
+  }
+}
+.food-panel {
+  max-width: 600px;
+  color: #213e5c;
+}
+.food-panel h4 {
+  font:
+    800 17px/1.35 Manrope,
+    Inter,
+    sans-serif;
+  letter-spacing: -0.02em;
+  margin: 23px 0 7px;
+}
+.food-panel h4 span {
+  color: #60738a;
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.food-panel p {
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 0;
+  color: #415971;
+}
+.food-panel .sample-info {
+  background: #f2f7fc;
+  border-left: 3px solid #639ac9;
+  border-radius: 0 10px 10px 0;
+  padding: 11px 14px;
+  font-size: 13px;
+}
+.macros {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin: 12px 0;
+}
+.macros div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 2px;
+  background: #ecf5ff;
+  border-radius: 14px;
+  color: #074d8b;
+}
+.macros div:first-child {
+  background: #0757a0;
+  color: white;
+}
+.macros dt {
+  font-size: 12px;
+}
+.macros dd {
+  margin: 0;
+  font:
+    800 20px/1.2 Manrope,
+    Inter,
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.micro {
+  margin: 0;
+  font-size: 14px;
+}
+.micro div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #e6edf5;
+  padding: 8px 0;
+}
+.micro dd {
+  font-weight: 650;
+  margin: 0;
+}
+@media (max-width: 540px) {
+  .macros {
+    gap: 4px;
+  }
+  .macros dt {
+    font-size: 10px;
+  }
+  .macros dd {
+    font-size: 16px;
+  }
+  .macros div {
+    border-radius: 11px;
+  }
+  .food-panel p {
+    font-size: 14px;
+  }
+}
+@media (max-width: 375px) {
+  .macros {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: perspective(850px) translateY(28px) rotateX(-9deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready.shown :is(.product, .category-tile) {
+    animation: rise-in 0.72s cubic-bezier(0.2, 0.72, 0.24, 1)
+      calc(var(--order, 0) * 0.105s) backwards;
+  }
+  .detail-media:has(img) {
+    animation: rise-in 0.55s ease-out;
+  }
+  .detail-media img,
+  .product-media img {
+    transition: transform 0.44s cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .product .product-media:hover img,
+  .detail .detail-media:hover img {
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+      scale(1.045);
+  }
+}
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .product:hover .product-media img,
+  .product:hover,
+  .category-tile:hover {
+    transform: none;
+  }
+}
+#picks {
+  scroll-margin-top: 90px;
+}
+.food-panel {
+  scroll-margin-top: 112px;
 }

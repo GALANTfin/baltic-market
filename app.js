@@ -14,7 +14,7 @@ const t = (fi, ru, en, uk) => ({ FI: fi, EN: en, RU: ru, UA: uk })[lang],
           : lang === "EN"
             ? "en-FI"
             : "fi-FI",
-      { style: "currency", currency: "EUR", currencyDisplay:"narrowSymbol" },
+      { style: "currency", currency: "EUR", currencyDisplay: "narrowSymbol" },
     ).format(n / 100);
 const esc = (s) =>
   String(s ?? "").replace(
@@ -273,7 +273,7 @@ function heading(a, b = "") {
   return '<div class="sectionHead"><h2>' + a + "</h2>" + b + "</div>";
 }
 const storeOptions = () =>
-  '<option disabled value="">' +
+  `<option disabled value="" ${store ? "" : "selected"}>` +
   t(
     "Valitse myymälä",
     "Выберите магазин",
@@ -350,7 +350,7 @@ function home() {
           "</b><span>→</span></a>",
       )
       .join("") +
-    '</div></section><section class="section reveal">' +
+    '</div></section><section id="picks" class="section reveal">' +
     weekly() +
     '</section><section class="section reveal">' +
     heading(
@@ -365,7 +365,7 @@ function home() {
         " →</a>",
     ) +
     '<div class="grid">' +
-    [0, 6, 18, 24].map((i) => card(PRODUCTS[i])).join("") +
+    homeSelection.popular.map((id) => card(product(id))).join("") +
     "</div></section>" +
     promotions() +
     about()
@@ -533,14 +533,9 @@ function detail(p) {
       "Product information",
       "Інформація про товар",
     ) +
-    "</h3><p>" +
-    t(
-      "Ainesosat, allergeenit ja ravintoarvot lisätään myöhemmin.",
-      "Состав, аллергены и КБЖУ будут добавлены позже.",
-      "Ingredients, allergens and nutrition information will be added later.",
-      "Склад, алергени та поживну цінність додамо згодом.",
-    ) +
-    "</p></div></div></section>"
+    "</h3>" +
+    foodPanel(p) +
+    "</div></div></section>"
   );
 }
 let draft = {};
@@ -860,6 +855,14 @@ function observe() {
       }),
     { threshold: 0.08 },
   );
+  document
+    .querySelectorAll(".reveal .product, .reveal .category-tile")
+    .forEach((el) => {
+      el.style.setProperty(
+        "--order",
+        Array.from(el.parentElement.children).indexOf(el) % 4,
+      );
+    });
   document.querySelectorAll(".reveal").forEach((el) => {
     el.classList.add("motion-ready");
     io.observe(el);
@@ -938,7 +941,7 @@ function render(scroll = false) {
   updateHours();
   if (
     (scroll || !didRender) &&
-    ["about", "locations", "how", "stores", "offers"].includes(route)
+    ["about", "locations", "how", "stores", "offers", "picks"].includes(route)
   ) {
     requestAnimationFrame(() => jump(route === "stores" ? "locations" : route));
   } else if (scroll) window.scrollTo(0, 0);
@@ -1514,15 +1517,7 @@ let didRender = false;
 cleanLogo();
 render();
 function weekly() {
-  const offset = Math.floor((Date.now() - 345600000) / 604800000);
-  const picks = [5, 6, 7, 2]
-    .map((category) => {
-      const items = PRODUCTS.filter(
-        (p) => p.category === category && stock(p) > 0,
-      );
-      return items[offset % items.length];
-    })
-    .filter(Boolean);
+  const picks = homeSelection.weekly.map(product).filter(Boolean);
   return (
     heading(
       t("Viikon poiminnat", "Выбор недели", "This week’s picks", "Вибір тижня"),
@@ -1532,3 +1527,17 @@ function weekly() {
     "</div>"
   );
 }
+
+const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+document.addEventListener("pointermove", (event) => {
+  if (!finePointer.matches || reduceMotion()) return;
+  const target = event.target.closest(
+    ".product-media:has(img), .detail-media:has(img)",
+  );
+  if (!target) return;
+  const box = target.getBoundingClientRect();
+  const x = (event.clientX - box.left) / box.width - 0.5;
+  const y = (event.clientY - box.top) / box.height - 0.5;
+  target.style.setProperty("--tilt-x", (-y * 7).toFixed(2) + "deg");
+  target.style.setProperty("--tilt-y", (x * 7).toFixed(2) + "deg");
+});
