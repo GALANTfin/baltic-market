@@ -2604,3 +2604,125 @@ h3,
   background: #f3f8fc;
   border-radius: 12px;
 }
+#offers {
+  display: grid;
+  gap: 20px;
+  scroll-margin-top: 94px;
+  padding-block: 22px;
+}
+#offers img {
+  width: auto;
+  max-width: 100%;
+  margin: auto;
+}
+.promo-ticket {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: clamp(20px, 3vw, 48px);
+  background: linear-gradient(112deg, #ddedff, #f0f8ff);
+  border-radius: 24px;
+  padding: 28px clamp(24px, 4vw, 54px);
+  color: #082d57;
+  position: relative;
+  overflow: hidden;
+}
+.promo-ticket:before,
+.promo-ticket:after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  background: white;
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+.promo-ticket:before {
+  left: -13px;
+}
+.promo-ticket:after {
+  right: -13px;
+}
+.promo-value {
+  font:
+    800 clamp(56px, 6.6vw, 94px)/1 Manrope,
+    sans-serif;
+  letter-spacing: -0.07em;
+  color: #0757a0;
+  white-space: nowrap;
+}
+.promo-value span {
+  font-size: 0.72em;
+  vertical-align: top;
+  line-height: 1.24;
+  margin-left: 0.06em;
+}
+.promo-copy {
+  border-left: 2px dashed #afcde9;
+  padding-left: clamp(20px, 3vw, 48px);
+}
+.promo-copy .eyebrow {
+  color: #0757a0;
+}
+.promo-copy h2 {
+  margin: 5px 0;
+  font-size: clamp(24px, 2.4vw, 36px);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.promo-copy p {
+  margin: 0;
+  color: #36536e;
+}
+.promo-stores {
+  padding: 12px 17px;
+  border-radius: 12px;
+  background: white;
+  color: #0757a0;
+  font-weight: 650;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.promo-stores:hover {
+  background: #0757a0;
+  color: white;
+}
+@media (max-width: 850px) {
+  #offers {
+    gap: 14px;
+    padding-block: 12px;
+  }
+  .promo-ticket {
+    grid-template-columns: auto 1fr;
+    gap: 12px 18px;
+    padding: 22px;
+  }
+  .promo-stores {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+@media (max-width: 580px) {
+  .promo-ticket {
+    grid-template-columns: 1fr;
+    gap: 13px;
+    padding: 22px 26px;
+  }
+  .promo-value {
+    font-size: 62px;
+  }
+  .promo-copy {
+    border: 0;
+    border-top: 2px dashed #b5d3ec;
+    padding: 14px 0 0;
+  }
+  .promo-copy p {
+    font-size: 14px;
+  }
+  .promo-stores {
+    grid-column: 1;
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+}

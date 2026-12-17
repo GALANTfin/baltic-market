@@ -292,19 +292,31 @@ function home() {
     ) +
     '<div class="grid">' +
     [0, 6, 18, 24].map((i) => card(PRODUCTS[i])).join("") +
-    '</div></section><section class="section reveal"><div class="feature-banner"><div><span class="eyebrow">BALTIC MARKET</span><h2>' +
-    t("Kalaa ja meren herkkuja", "Рыба и морепродукты", "Fish and seafood") +
-    "</h2><p>" +
-    t(
-      "Silliä saaristolaisleivälle tai lohta illalliselle? Tutustu kalaosastoon.",
-      "Сельдь для бутербродов или лосось к ужину? Загляни в рыбный отдел.",
-      "Herring for a sandwich or salmon for dinner? Explore the seafood selection.",
-    ) +
-    '</p><a class="primary-link light" href="#catalog" onclick="onlyStock=false;cat=2;query=\'\'">' +
-    t("Kalaosastolle", "Выбрать рыбу", "Shop seafood") +
-    ' →</a></div><figure><img loading="lazy" src="assets/seafood.webp" alt="Baltic Market"></figure></div></section>' +
+    "</div></section>" +
+    promotions() +
     about()
   );
+}
+function promotions() {
+  const { arrival, offer } = window.marketPromotions || {};
+  const news = arrival?.[lang],
+    sale = offer?.[lang];
+  const banner =
+    arrival?.enabled && news
+      ? `<div class="feature-banner">
+ <div><span class="eyebrow">Baltic Market</span><h2>${esc(news.title)}</h2><p>${esc(news.text)}</p>
+ <a class="primary-link light" href="#catalog" onclick="onlyStock=false;cat=-1;query=''">${esc(news.link)} →</a></div>
+ <figure><img loading="lazy" src="${esc(arrival.image)}" alt="${esc(news.alt)}"></figure></div>`
+      : "";
+  const ticket =
+    offer?.enabled && sale
+      ? `<div class="promo-ticket"><div class="promo-value">−${esc(offer.percent)}<span>%</span></div><div class="promo-copy">
+ <span class="eyebrow">${esc(sale.label)}</span><h2>${esc(sale.title)}</h2><p>${esc(sale.text)}</p></div>
+ <a class="promo-stores" href="#locations">${shopTitle()} →</a></div>`
+      : "";
+  return banner || ticket
+    ? `<section class="section reveal" id="offers">${banner}${ticket}</section>`
+    : "";
 }
 function catalog() {
   return (
@@ -736,7 +748,7 @@ function render(scroll = false) {
   updateHours();
   if (
     (scroll || !didRender) &&
-    ["about", "locations", "how", "stores"].includes(route)
+    ["about", "locations", "how", "stores", "offers"].includes(route)
   ) {
     requestAnimationFrame(() => jump(route === "stores" ? "locations" : route));
   } else if (scroll) window.scrollTo(0, 0);
