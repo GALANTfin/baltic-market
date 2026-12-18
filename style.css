@@ -3010,7 +3010,7 @@ button.groceries {
   --angle: 9deg; --from: 32%; --tilt: 30deg; --delay: 1.37s;
 }
 .dill {
-  background-position: 50% 100%; width: 31%; left: 54%; top: 9%;
+  background-position: 50% 100%; width: 33%; left: 54%; top: 8%;
   --angle: 32deg; --from: -23%; --tilt: -17deg; --delay: 1.88s;
 }
 .radish-track {
@@ -3030,6 +3030,7 @@ button.groceries {
 @media (prefers-reduced-motion: no-preference) {
   .packing .carrier { animation: pack-bag 3s ease-in-out both }
   .packing .bag-shadow { animation: ground-bag .6s ease-out both }
+  .packing .dill,
   .packing .bag-opening .piece {
     animation: pack-food 1.05s var(--delay) both;
   }
