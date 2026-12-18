@@ -2,7 +2,7 @@
 // Language order matches t(): FI, RU, EN, UA. Nutrition per 100 g (lemonade per 100 ml):
 // kcal, protein, fat, carbohydrate, saturates, sugars, salt.
 const homeSelection = {
-  weekly: ["wafer", "lemonade", "sauerkraut", "sprats"],
+  weekly: reelProducts.map(([id]) => id),
   popular: ["condensed", "doctor", "pelmeni", "buckwheat"],
 };
 const sampleFoods = {

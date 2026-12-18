@@ -69,6 +69,19 @@ const PRODUCTS = DEMO_ROWS.split("\n").map((line, i) => {
     ),
   };
 });
+// Package prices from Baltic Market reel DhFS74HIgKz. Store quantities not supplied.
+const reelProducts = [
+  ["podravka", 4, "Podravka-kasviskeitto", "Овощной суп Podravka", "Podravka vegetable soup", "Овочевий суп Podravka", "52 g", 170],
+  ["vici-pink", 2, "VIČI Rosé -sillifilee", "Розовое филе сельди VIČI", "VIČI pink herring fillets", "Рожеве філе оселедця VIČI", "240 g", 500],
+  ["kukhovar", 4, "Kukhovar-kananuudelit", "Вермишель «Куховар» с курицей", "Kukhovar chicken noodles", "Вермішель «Куховар» з куркою", "60 g", 90],
+  ["vici-oil", 2, "VIČI-sillifilee öljyssä", "Филе сельди VIČI в масле", "VIČI herring fillets in oil", "Філе оселедця VIČI в олії", "240 g", 480],
+];
+for (const [id, category, FI, RU, EN, UA, weight, priceCents] of reelProducts) {
+  PRODUCTS.push({
+    id, category, name: { FI, RU, EN, UA }, weight, priceCents,
+    image: "assets/products/" + id + ".webp", stock: null,
+  });
+}
 const CATEGORIES = [
   ["Maitotuotteet", "Молочные продукты", "Dairy", "Молочні продукти"],
   ["Lihatuotteet", "Мясо и колбасы", "Meat & deli", "М’ясо та ковбаси"],

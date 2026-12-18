@@ -56,7 +56,7 @@ let cat = -1,
   sort = "default";
 const product = (id) => PRODUCTS.find((p) => p.id === id);
 const stock = (p) =>
-  store ? p.stock[store] : Math.max(...Object.values(p.stock));
+  p.stock === null ? Infinity : store ? p.stock[store] : Math.max(...Object.values(p.stock));
 const total = () =>
   Object.entries(cart).reduce(
     (sum, [id, n]) => sum + product(id).priceCents * n,
@@ -141,6 +141,9 @@ function setStore(value) {
   render(false);
 }
 const stockLabel = (p) =>
+  p.stock === null
+    ? t("Tarkista saatavuus", "Уточните наличие", "Check availability", "Уточніть наявність")
+    :
   stock(p) > 0
     ? store
       ? t("Varastossa", "В наличии", "In stock", "У наявності")
@@ -186,7 +189,7 @@ function card(p) {
       : "") +
     media(p) +
     '</a><div class="info"><span class="muted">' +
-    cats()[p.category] +
+    (p.id === "podravka" ? t("Keitot", "Супы", "Soups", "Супи") : cats()[p.category]) +
     " · " +
     esc(packageLabel(p.weight)).replace(" ", "&nbsp;") +
     '</span><a href="#product/' +
@@ -194,7 +197,7 @@ function card(p) {
     '"><h3>' +
     esc(name(p)) +
     '</h3></a><span class="stock ' +
-    (ok ? "in" : "out") +
+    (p.stock === null ? "unknown" : ok ? "in" : "out") +
     '"><i></i>' +
     stockLabel(p) +
     '</span><div class="product-bottom"><strong class="price">' +
@@ -458,7 +461,7 @@ function filter() {
       (cat === NEW_ITEMS
         ? arrivalIds.has(p.id)
         : cat === -1 || p.category === cat) &&
-      (!onlyStock || stock(p) > 0) &&
+      (!onlyStock || (p.stock !== null && stock(p) > 0)) &&
       matches(p),
   );
   if (sort === "default")
@@ -501,7 +504,7 @@ function detail(p) {
     '</a><div class="detail"><div class="detail-media">' +
     media(p) +
     '</div><div><span class="eyebrow">' +
-    cats()[p.category] +
+    (p.id === "podravka" ? t("Keitot", "Супы", "Soups", "Супи") : cats()[p.category]) +
     "</span><h1>" +
     esc(name(p)) +
     "</h1><p>" +
@@ -509,7 +512,7 @@ function detail(p) {
     '</p><strong class="price">' +
     money(p.priceCents) +
     '</strong><p class="stock ' +
-    (stock(p) > 0 ? "in" : "out") +
+    (p.stock === null ? "unknown" : stock(p) > 0 ? "in" : "out") +
     '"><i></i>' +
     stockLabel(p) +
     "</p><label>" +
@@ -1169,7 +1172,7 @@ function pick(id) {
   const p = product(id);
   panel(
     chooseTitle(),
-    `<p>${p ? esc(name(p)) : t("Valinta suodattaa saatavuuden myymälän mukaan.", "Наличие будет показано для выбранного магазина.", "See availability at your chosen store.", "Ви побачите, які товари є у вибраному магазині.")}</p>${locations.map(([c, a], i) => `<button class="choice" ${p && !p.stock[c] ? "disabled" : ""} onclick="choose(${i},'${id || ""}')"><span>${c}<small>${a}</small></span>${p && !p.stock[c] ? t("Loppu", "Нет в наличии", "Sold out", "Немає в наявності") : store === c ? "✓" : "→"}</button>`).join("")}`,
+    `<p>${p ? esc(name(p)) : t("Valinta suodattaa saatavuuden myymälän mukaan.", "Наличие будет показано для выбранного магазина.", "See availability at your chosen store.", "Ви побачите, які товари є у вибраному магазині.")}</p>${locations.map(([c, a], i) => `<button class="choice" ${p?.stock?.[c] === 0 ? "disabled" : ""} onclick="choose(${i},'${id || ""}')"><span>${c}<small>${a}</small></span>${p?.stock?.[c] === 0 ? t("Loppu", "Нет в наличии", "Sold out", "Немає в наявності") : store === c ? "✓" : "→"}</button>`).join("")}`,
   );
 }
 function choose(i, id) {
