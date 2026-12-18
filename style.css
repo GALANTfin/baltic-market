@@ -2954,3 +2954,91 @@ html[lang="uk"] .hero h1 {
 .food-panel {
   scroll-margin-top: 112px;
 }
+
+/* Baltic Market grocery bag. The six cutouts share one 3 × 2 sprite. */
+button.groceries {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 560px);
+  aspect-ratio: 100 / 85;
+  background: transparent;
+  padding: 0;
+  border: 0;
+  margin: auto;
+  display: block;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+.groceries:disabled { opacity: 1; cursor: default }
+.groceries.waiting { opacity: 0 }
+.groceries span { position: absolute; pointer-events: none }
+.carrier { inset: 0; transform-origin: 50% 95% }
+.bag-shadow {
+  width: 83%; height: 10%; bottom: 1%; left: 18%;
+  background: radial-gradient(ellipse, #11396066, transparent 70%);
+  transform: rotate(-2deg);
+}
+.piece {
+  aspect-ratio: 1;
+  background: url(assets/bag.webp) no-repeat;
+  background-size: 300% 200%;
+  transform: rotate(var(--angle,0deg));
+}
+.paper {
+  width: 68%; left: 18%; top: 22%;
+  filter: drop-shadow(2px 4px 3px #19395726);
+}
+.loop {
+  width: 25%; height: 37%; left: 38%; top: 0;
+  border: clamp(2px,.3vw,4px) solid #f7f5ee;
+  border-radius: 50% 50% 0 0 / 80% 80% 0 0;
+  box-shadow: inset 1px 0 2px #635c534d, 1px 1px 2px #4e391766;
+}
+.back-loop { left: 42%; top: 1%; border-color: #dfded9 }
+.rye { background-position: 50% 0; width: 42%; left: 16%; top: 8%; --angle: -17deg; --start: -24%; --delay: .32s }
+.sausage { background-position: 100% 0; width: 37%; left: 31%; top: 11%; --angle: -5deg; --start: 14%; --delay: .71s }
+.kefir { background-position: 0 100%; width: 47%; left: 38%; top: 0%; --angle: 9deg; --start: 28%; --delay: 1.1s }
+.dill { background-position: 50% 100%; width: 32%; left: 56%; top: 11%; --angle: 32deg; --start: 44%; --delay: 1.49s }
+.radishes {
+  background-position: 100% 100%; width: 33%; left: 5%; bottom: -1%;
+  transform-origin: 64% 79%; filter: drop-shadow(1px 3px 2px #16283a44);
+}
+@media (max-width: 850px) {
+  button.groceries { max-width: 390px; width: 90% }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .packing .carrier { animation: pack-bag 2.45s both }
+  .packing .bag-shadow { animation: ground-bag .54s ease-out both }
+  .packing .carrier .piece:not(.paper) {
+    animation: pack-food .83s var(--delay) both;
+  }
+  .packing .radishes { animation: roll-in .92s 1.95s both }
+}
+@keyframes ground-bag {
+  from { opacity: 0; transform: scale(.65) }
+}
+@keyframes pack-bag {
+  0% { opacity: 0; transform: translateY(9%) scale(.91) }
+  21% { opacity: 1; transform: none }
+  35%, 51%, 67%, 83% { transform: none }
+  38% { transform: rotate(-1.6deg) translateY(.65%) }
+  54% { transform: rotate(.9deg) translateY(.45%) }
+  70% { transform: rotate(1.7deg) translateY(.7%) }
+  86% { transform: rotate(.65deg) }
+  100% { transform: none }
+}
+@keyframes pack-food {
+  0% { opacity: 0; transform: translate(var(--start),-45%) rotate(0deg); animation-timing-function: ease-in }
+  26% { opacity: 1 }
+  69% { transform: translateY(4%) rotate(var(--angle)); animation-timing-function: ease-out }
+  85% { transform: translateY(-1.4%) rotate(var(--angle)) }
+  100% { transform: rotate(var(--angle)) }
+}
+@keyframes roll-in {
+  0% { opacity: 0; transform: translate(-112%,-7%) rotate(-85deg); animation-timing-function: ease-out }
+  29% { opacity: 1 }
+  71% { transform: translateX(4%) rotate(5deg) }
+  88% { transform: translateX(-1%) rotate(-2deg) }
+  100% { transform: none }
+}
+button.groceries:hover { transform: none }

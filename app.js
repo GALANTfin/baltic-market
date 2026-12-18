@@ -297,6 +297,49 @@ const storeOptions = () =>
         "</option>",
     )
     .join("");
+let bagPlayed = false;
+function bagScene() {
+  const label = t("Toista animaatio", "Повторить анимацию", "Replay animation", "Повторити анімацію");
+  return `<button type="button" class="groceries" aria-label="${label}" title="${label}">
+    <span class="bag-shadow"></span>
+    <span class="carrier">
+      <span class="loop back-loop"></span>
+      <span class="piece dill"></span>
+      <span class="piece rye"></span>
+      <span class="piece sausage"></span>
+      <span class="piece kefir"></span>
+      <span class="loop"></span>
+      <span class="piece paper"></span>
+    </span>
+    <span class="piece radishes"></span>
+  </button>`;
+}
+
+function setupBag(autoplay) {
+  const scene = $(".groceries");
+  if (!scene) return;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const syncMotion = () => { scene.disabled = motion.matches; };
+  syncMotion();
+  function play() {
+    syncMotion();
+    if (scene.disabled) return;
+    scene.classList.remove("packing");
+    void scene.offsetWidth;
+    scene.classList.add("packing");
+    bagPlayed = true;
+  }
+  scene.onclick = play;
+  if (!autoplay || bagPlayed || scene.disabled) return;
+  scene.classList.add("waiting");
+  const sprite = new Image();
+  sprite.src = "assets/bag.webp";
+  sprite.decode().then(() => {
+    scene.classList.remove("waiting");
+    if (scene.isConnected && !bagPlayed) play();
+  }).catch(() => scene.classList.remove("waiting"));
+}
+
 function home() {
   return (
     '<section class="hero"><div class="hero-orb"></div><div class="copy"><span class="eyebrow">' +
@@ -331,7 +374,7 @@ function home() {
     t("myymälää", "магазинов", "stores", "магазинів") +
     "</span><span> / </span><span>" +
     t("Nouto myymälästä", "Самовывоз", "Store pickup", "Самовивіз") +
-    '</span></div></div><div class="hero-visual"><img src="assets/hero.webp" alt="Baltic Market" fetchpriority="high"></div><svg class="wave wave-back" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#d9eaf8" d="M0 50 Q300 -20 600 50 T1200 50 V90 H0Z"/></svg><svg class="wave" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 65 Q300 5 600 65 T1200 65 V90 H0Z"/></svg></section><section class="section reveal">' +
+    '</span></div></div>' + bagScene() + '<svg class="wave wave-back" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#d9eaf8" d="M0 50 Q300 -20 600 50 T1200 50 V90 H0Z"/></svg><svg class="wave" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 65 Q300 5 600 65 T1200 65 V90 H0Z"/></svg></section><section class="section reveal">' +
     heading(
       t(
         "Tutustu osastoihin",
@@ -941,6 +984,7 @@ function render(scroll = false) {
   drawCart();
   observe();
   startSteps();
+  setupBag(route === "home");
   updateHours();
   if (
     (scroll || !didRender) &&
