@@ -304,14 +304,16 @@ function bagScene() {
     <span class="bag-shadow"></span>
     <span class="carrier">
       <span class="loop back-loop"></span>
-      <span class="piece dill"></span>
-      <span class="piece rye"></span>
-      <span class="piece sausage"></span>
-      <span class="piece kefir"></span>
+      <span class="bag-opening">
+        <span class="piece dill"></span>
+        <span class="piece rye"></span>
+        <span class="piece sausage"></span>
+        <span class="piece kefir"></span>
+      </span>
       <span class="loop"></span>
       <span class="piece paper"></span>
     </span>
-    <span class="piece radishes"></span>
+    <span class="radish-track"><span class="piece radishes"></span></span>
   </button>`;
 }
 
