@@ -3088,3 +3088,23 @@ button.groceries {
   100% { transform: none }
 }
 button.groceries:hover { transform: none }
+
+/* Browse-only storefront */
+#cartBtn[hidden], .catalog-only #drawer {display:none}
+.catalog-only .info .price { margin-top:auto; padding-top: 8px }
+.catalog-only .hero-meta a { color:var(--blue);font-size:14px }
+.catalog-only .ask { display:block; min-height:44px; padding:10px 6px; border-radius:11px; background:#eaf4fd; color:#07579d; font-weight:700;font-size:14px;line-height:1.28 }
+.catalog-only .ask:hover, .catalog-only .detail .ask { background:var(--blue);color:white }
+.catalog-only .detail .ask {margin:20px 0 30px;padding:14px 22px}
+.catalog-only .detail .ask:hover {background:var(--navy)}
+.catalog-only a.choice {padding:15px 16px; border-radius:12px; font-weight:700}
+.catalog-only a.choice small {color:var(--blue);font-weight:600}
+.ask-call {display:inline-block;padding:15px 0;color:var(--blue);font-weight:700}
+@media(min-width:851px) {
+  .catalog-only .catalog-controls {grid-template-columns: 2fr 1fr}
+  .catalog-only .catalog-controls label:first-child {grid-column:auto}
+}
+@media(max-width:540px) {
+  .catalog-only .info .ask {font-size:12px; padding-inline:3px}
+  .catalog-only .hero-meta a {font-size:12px}
+}

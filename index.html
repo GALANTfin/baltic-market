@@ -14,12 +14,12 @@
     <link rel="icon" href="assets/logo.webp" />
     <link rel="preload" as="image" href="assets/bag.webp" fetchpriority="high" />
     <title>Baltic Market</title>
-    <link rel="stylesheet" href="style.css?v=3.11" />
+    <link rel="stylesheet" href="style.css?v=4.0" />
   </head>
   <body>
     <div class="top">
       <a href="#locations">Baltic Market · Suomi →</a
-      ><span id="pickup-label">Nouto myymälästä</span>
+      ><span id="pickup-label"></span>
     </div>
     <header>
       <a href="#home" class="brand"
@@ -33,7 +33,7 @@
           <option lang="en">EN</option>
           <option lang="ru">RU</option>
           <option lang="uk">UA</option></select
-        ><button id="cartBtn" aria-label="Cart / Ostoskori / Корзина">
+        ><button hidden id="cartBtn" aria-label="Cart / Ostoskori / Корзина">
           <svg
             width="23"
             height="23"
@@ -61,6 +61,6 @@
     <script src="catalog-data.js?v=3.10"></script>
     <script src="promotions.js?v=3.10"></script>
     <script src="showcase.js?v=3.10"></script>
-    <script src="app.js?v=3.11"></script>
+    <script src="app.js?v=4.0"></script>
   </body>
 </html>
